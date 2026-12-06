@@ -29,6 +29,8 @@
   footer a{color:var(--sub)}
   .sample-thumb{width:100%;height:120px;object-fit:cover;object-position:top;border-radius:8px;cursor:pointer;margin-top:10px;border:1px solid var(--line)}
   .sample-thumb:hover{opacity:.85}
+  .sample-thumb.yt{height:auto;aspect-ratio:16/9}
+  .sample-thumb.full{height:auto;object-fit:contain}
   .sample-cap{font-size:.8em;color:var(--sub);margin-top:4px}
   .game-shot{width:100%;aspect-ratio:640/661;object-fit:cover;border-radius:10px;display:block;margin-bottom:12px;cursor:pointer}
   .cards .card{display:flex;flex-direction:column}
@@ -55,6 +57,7 @@
     <h1 style="display:none">etude</h1>
     <div style="text-align:center;margin:12px 0 2px;color:#17395e"><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:22px">- </span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:22px;letter-spacing:.22em">etude AI </span><span style="font-family:'Zen Old Mincho',serif;font-weight:900;font-size:21px;letter-spacing:.3em">工房</span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:22px"> -</span></div>
     <p class="tag">ご訪問ありがとうございます。AIを使ったお仕事をうけたまわります。<br>AIで制作した作品をこちらで紹介しています。</p>
+    <p style="display:block;max-width:640px;margin:14px auto 0;background:#e3f2fb;border:1.5px solid #0097c4;color:#0b5f7c;border-radius:999px;padding:9px 18px;font-weight:700;font-size:.95em">このサイト自体も含め、ここにある作品はすべてAI（Muse）で制作したものです</p>
   </header>
   <div style="border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))">
     <div class="ctarow" style="display:flex;gap:10px;padding:12px 14px;background:#eaf3ff;flex-wrap:wrap">
@@ -100,8 +103,8 @@
   <section>
     <h2 id="request">REQUEST</h2>
     <div class="cards">
-      <div class="card"><h3>動画編集</h3><p>ショート動画の演出・編集。サムネイル作成も対応します。</p></div>
-      <div class="card"><h3>画像作成</h3><p>ロゴ・アイコン・バナーなど、チャンネルやSNS用の画像一式。</p></div>
+      <div class="card"><h3>動画編集</h3><p>ショート動画の演出・編集。サムネイル作成も対応します。</p><img class="sample-thumb yt" src="sample-thumb-zunmeta.jpg?v=20261207a" alt="サムネイル サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：YouTubeのサムネイル（タップで拡大）</p></div>
+      <div class="card"><h3>画像作成</h3><p>ロゴ・アイコン・バナーなど、チャンネルやSNS用の画像一式。</p><img class="sample-thumb full" style="width:55%;display:block;margin-left:auto;margin-right:auto" src="sample-icon-zunmeta.png?v=20261207a" alt="アイコン サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：チャンネルのアイコン</p></div>
       
       <div class="card"><h3>HP作成</h3><p>個人・クリエイター向けサイトの作成。このサイトのような形式も可。</p></div>
       <div class="card"><h3>YouTube運用代行</h3><p>動画の投稿・予約投稿、タイトル／概要欄の作成、週1回の再生数レポートなど、チャンネルの定型運用を代行します。</p></div>
@@ -125,7 +128,7 @@
 <script>
 var sw=document.querySelector('.swap');
 if(sw){var showDemon=function(){sw.classList.add('on');setTimeout(function(){sw.classList.remove('on')},2000)};
-setTimeout(function(){showDemon();setInterval(showDemon,25000)},5000);}
+setTimeout(function(){showDemon();setInterval(showDemon,5000)},5000);}
 </script>
 </body>
 </html>
