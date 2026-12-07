@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>カオスの予感</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2733;--ink-soft:#46586c;--ink2:#46586c;--paper:#eef3f6;--panel:#ffffff;--panel2:#e4ecf1;--line:#d3dde4;--accent:#0e7d86;--accent2:#0e9db5;--accent3:#7a68d8;--gold:#d97706;--good:#059669;--bad:#dc2626;--shadow:0 8px 24px rgba(20,40,60,.10);--radius:14px}
+@media(prefers-color-scheme:dark){:root{--ink:#e9eff5;--ink-soft:#9db0c2;--ink2:#9db0c2;--paper:#0c141d;--panel:#152130;--panel2:#1b2a3d;--line:#2a3c50;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Zen Kaku Gothic New",sans-serif;background:var(--paper);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{min-height:44px;cursor:pointer;font-family:inherit;touch-action:manipulation}input[type=range]{width:100%}
+.wrap{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--paper);position:relative;padding-bottom:calc(120px + env(safe-area-inset-bottom));overflow-x:hidden;box-shadow:0 0 44px rgba(20,40,60,.14)}
+.screen{display:none}.screen.active{display:block;animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* HERO */
+.hero{position:relative;height:400px;overflow:hidden;background:#1e1b4b;display:flex;align-items:flex-end;justify-content:center;margin:20px 20px 0;border-radius:12px;box-shadow:var(--shadow)}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(20,16,60,.14),transparent 34%,transparent 55%,rgba(10,10,30,.38))}
+.hero-genres{position:absolute;top:14px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:2}
+.pill{font-size:11px;font-weight:900;letter-spacing:.06em;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.88);color:#111827;border:1px solid rgba(255,255,255,.7)}
+.hero-title{position:relative;z-index:3;text-align:center;padding:18px 16px 20px;width:100%;background:linear-gradient(transparent,rgba(10,10,30,.72));color:#fff}
+.hero-title h1{font-family:"Shippori Mincho B1",serif;font-size:42px;line-height:1;margin:2px 0 4px;letter-spacing:.08em;text-shadow:0 3px 18px rgba(0,0,0,.5)}
+.hero-title p{margin:0;font-size:12px;letter-spacing:.22em;opacity:.92}.hero-title .catch{margin-top:10px;font-size:13.5px;line-height:1.6;letter-spacing:0;font-weight:700}
+.grad{background:linear-gradient(90deg,#0e9db5,#7a68d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* COMMON */
+.pad{padding:16px 20px}
+#scr-title .pad{padding:20px}
+#scr-chars .pad,#scr-endings .pad,#scr-gallery .pad,#scr-zukan .pad,#scr-chart .pad,#scr-settings .pad,#scr-kansho .pad{padding:18px 20px 110px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.btn{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(20,40,60,.06)}
+.btn.primary{background:var(--accent);color:#fff;border:1px solid var(--accent);padding:14px 16px}
+.btn:active{transform:translateY(1px)} .menu{display:grid;gap:10px}
+.small{font-size:12px;color:var(--ink2);line-height:1.7}.tiny{font-size:11px;color:var(--ink2)}
+h2{font-family:"Shippori Mincho B1",serif;font-size:24px;margin:4px 0 8px}h3{margin:0 0 6px;font-size:16px}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}.back{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:18px;color:var(--ink)}
+.badge{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:900;color:#fff}.b-love{background:#ec4899}.b-horror{background:#111827}.b-myst{background:#92400e}.b-sf{background:#0891b2}.b-fantasy{background:#059669}.b-chaos{background:linear-gradient(90deg,var(--accent),var(--accent3))}.b-normal{background:#64748b}.b-true{background:linear-gradient(90deg,#f59e0b,#ec4899)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.char-card{text-align:center}
+.portrait{height:140px;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;margin-bottom:10px;border:1px solid var(--line)}
+.portrait img{width:96px;height:128px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 10px rgba(20,30,60,.35))}
+.p-sora{background:linear-gradient(180deg,#dbeafe,#eff6ff)}.p-mira{background:linear-gradient(180deg,#e0f2fe,#fdf4ff)}.p-yuki{background:linear-gradient(180deg,#fce7f3,#fff7ed)}.p-ren{background:linear-gradient(180deg,#e2e8f0,#f1f5f9)}.p-neko{background:linear-gradient(180deg,#fef3c7,#fff7ed)}
+.locked{opacity:.55;filter:grayscale(.4)}
+/* GAME */
+.stage{position:relative;height:430px;overflow:hidden;transition:background .6s;margin:10px 12px 0;border-radius:14px;border:1px solid var(--line);background:#0d1320}
+.stage-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+.stage-shade{position:absolute;inset:0;pointer-events:none;transition:background .6s}
+.g-love{background:linear-gradient(180deg,rgba(236,72,153,.10),transparent 45%,rgba(30,10,40,.18))}.g-horror{background:linear-gradient(180deg,rgba(2,6,23,.42),rgba(2,6,23,.08) 45%,rgba(0,0,0,.5))}.g-mystery{background:linear-gradient(180deg,rgba(146,64,14,.12),transparent 50%,rgba(30,20,5,.25))}.g-sf{background:linear-gradient(180deg,rgba(8,145,178,.14),transparent 50%,rgba(4,30,45,.3))}.g-fantasy{background:linear-gradient(180deg,rgba(5,80,40,.10),transparent 50%,rgba(10,30,5,.25))}.g-chaos{background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(236,72,153,.14) 55%,rgba(4,20,40,.3))}.g-normal{background:linear-gradient(180deg,transparent 55%,rgba(20,30,60,.16))}.g-final{background:linear-gradient(180deg,rgba(30,27,75,.18),transparent 45%,rgba(40,5,30,.35))}
+.stage-labels{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;z-index:3}
+.clockmini{position:absolute;right:14px;bottom:12px;width:40px;height:40px;opacity:.5;color:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.charwrap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);text-align:center;z-index:2;width:100%;pointer-events:none}
+.charwrap.enter{animation:charIn .5s cubic-bezier(.2,.8,.3,1)}
+@keyframes charIn{from{opacity:0;transform:translateX(-50%) translateY(16px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.tachie{height:302px;max-width:82vw;object-fit:contain;animation:bob 3.4s ease-in-out infinite;filter:drop-shadow(1.5px 0 0 rgba(255,255,255,.85)) drop-shadow(-1.5px 0 0 rgba(255,255,255,.85)) drop-shadow(0 1.5px 0 rgba(255,255,255,.85)) drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.char-nameplate{margin-top:2px;background:rgba(255,255,255,.92);color:#111827;display:inline-block;padding:7px 12px;border-radius:999px;font-weight:900;font-size:13px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.char-desc{margin-top:6px;font-size:11px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.75);font-weight:700}
+.gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gal-img{width:100%;height:84px;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px}
+.gal-lock{position:relative}.gal-lock .gal-img{filter:grayscale(.7) brightness(.45)}
+.lockmark{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:26px;height:26px;color:#fff;opacity:.9}
+.ic{width:15px;height:15px;vertical-align:-2px}
+.flag .ic{width:12px;height:12px;vertical-align:-1px}
+.controls button .ic,.controls2 button .ic{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.flagsbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px 0}.flag{font-size:11px;background:var(--panel);border:1px solid var(--line);padding:6px 8px;border-radius:999px;font-weight:700}
+.dialogue{margin:12px;background:rgba(10,16,24,.82);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px 18px;box-shadow:0 12px 28px rgba(10,16,24,.25);min-height:168px;position:relative;cursor:pointer;color:#eef3f6}
+.dialogue:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.nameplate{display:inline-block;color:#fff;font-weight:900;font-size:13px;padding:6px 11px;border-radius:999px;margin-bottom:10px;background:#64748b}
+#dText{font-size:16.5px;line-height:1.9;min-height:92px;white-space:pre-wrap;color:#eef3f6}
+.nextind{text-align:right;font-size:12px;color:#8fd8e8;font-weight:900;animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px}.controls button,.controls2 button{border:1px solid var(--line);background:var(--panel);border-radius:12px;font-weight:700;font-size:12.5px;padding:10px 4px;color:var(--ink)}
+.controls2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 12px 0}
+.choices{position:fixed;inset:0;background:rgba(5,8,20,.68);z-index:50;display:none;place-items:center;padding:20px}.choices.show{display:grid}.choices-inner{width:min(440px,100%);display:grid;gap:10px}.choice-btn{background:#fff;color:#111827;border:none;border-radius:12px;padding:14px 16px;font-weight:700;text-align:left;font-size:15px;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.choice-btn:active{transform:translateY(1px)}
+.modal{position:fixed;inset:0;background:rgba(5,8,20,.66);z-index:60;display:none;padding:18px;overflow:auto}.modal.show{display:block}.modal-box{max-width:460px;margin:22px auto;background:var(--paper);border-radius:14px;padding:16px;max-height:86dvh;overflow:auto}
+.logitem{padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.7}.slot{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px;margin-bottom:10px}
+.daycard{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(8,10,25,.92);color:#fff;text-align:center;padding:24px}.daycard.show{display:grid}.daycard h2{font-size:38px;color:#fff}.daycard .genre{font-size:13px;letter-spacing:.3em}
+.glitching{animation:glitch .45s steps(2) 2}@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-6px,3px) skewX(-2deg);filter:hue-rotate(90deg)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px);filter:invert(.08) hue-rotate(-60deg)}100%{transform:none;filter:none}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:90;background:#111827;color:#fff;padding:11px 14px;border-radius:999px;font-size:13px;font-weight:800;display:none;box-shadow:0 12px 28px rgba(0,0,0,.3);max-width:92vw;text-align:center}.toast.show{display:block}
+.progress{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3))}
+.chart-row{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}.chart-node{flex:1;text-align:center;padding:10px 6px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:800}
+select,textarea{font-family:inherit} label{font-size:13px;font-weight:800;display:block;margin:12px 0 6px}
+@media(max-width:380px){.hero-title h1{font-size:36px}.stage{height:390px}.tachie{height:258px}}
+.daycard{cursor:pointer;touch-action:manipulation}
+.menu{position:relative;z-index:5}
+.bgblur{display:none}
+/* WIDE (PC): 由比の島と同方式 — 広いステージ＋左右ぼかし背景 */
+@media(min-width:900px){
+ .bgblur{display:block;position:fixed;inset:-40px;z-index:0;pointer-events:none;background:url(assets/hero.jpg) center/cover no-repeat;filter:blur(28px) brightness(.7) saturate(1.15)}
+ .wrap{max-width:1080px;z-index:1;box-shadow:0 0 70px rgba(0,0,0,.5)}
+ .hero{height:540px;margin:24px 24px 0}.hero-title h1{font-size:58px}.hero-title .catch{font-size:15px}
+ .stage{height:min(620px,68vh);margin:14px 16px 0}
+ .tachie{height:450px}.charwrap{bottom:44px}
+ .gal-img{height:170px}
+ #dText{font-size:18px;line-height:2}
+ .dialogue{margin:16px;padding:20px;min-height:196px}
+ .grid2{grid-template-columns:repeat(3,1fr)}
+ .controls,.controls2,.flagsbar{padding-left:16px;padding-right:16px}
+ .modal-box{max-width:640px}
+}
+/* GAME FIT v1.06 — 本編を100dvhに収める（由比の島式コンパクト配置） */
+.wrap.in-game{padding-bottom:0;height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+#scr-game.active{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;animation:none}
+#scr-game .topbar{flex:0 0 auto;padding:8px 12px 2px;gap:8px}
+#scr-game .topbar .back{width:40px;height:40px;min-height:40px;flex:0 0 auto}
+#scr-game .stage{flex:1 1 auto;min-height:118px;max-height:calc(100dvh - 336px);height:auto;margin:6px 12px 0}
+#scr-game .charwrap{top:6px;bottom:8px;left:50%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#scr-game .tachie{flex:1 1 auto;min-height:0;height:auto;max-height:100%;width:auto;max-width:82vw}
+#scr-game .char-nameplate{flex:0 0 auto}
+#scr-game .char-desc{flex:0 0 auto}
+#scr-game .flagsbar{flex:0 0 auto;flex-wrap:nowrap;overflow:hidden;padding:6px 12px 0;gap:4px}
+#scr-game .flag{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;padding:5px 2px}
+#scr-game .dialogue{flex:0 0 auto;height:clamp(132px,21dvh,176px);min-height:0;margin:8px 12px;padding:12px 14px 22px;display:flex;flex-direction:column}
+#scr-game .nameplate{align-self:flex-start}
+#scr-game #dText{flex:1 1 auto;min-height:0;overflow:hidden;font-size:15.5px;line-height:1.75}
+#scr-game .nextind{position:absolute;right:12px;bottom:7px;font-size:11px;pointer-events:none}
+#scr-game .game-controls{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:0 12px 10px}
+#scr-game .game-controls button{min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:999px;font-weight:800;font-size:11.5px;padding:8px 2px;color:var(--ink);white-space:nowrap}
+#scr-game .game-controls button .ic{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+#scr-game .game-controls button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#scr-game .game-hint{display:none}
+@media(max-width:900px){
+ #scr-game .stage{max-height:calc(100dvh - 318px)}
+ #scr-game .dialogue{height:clamp(128px,20dvh,158px)}
+}
+@media(max-height:700px){
+ #scr-game .stage{max-height:calc(100dvh - 300px)}
+ #scr-game .dialogue{height:124px}
+ #scr-game #dText{font-size:14.5px;line-height:1.65}
+}
+/* KANSHO v1.07 — おまかせ鑑賞 */
+#kanshoBar{display:none;flex:0 0 auto;align-items:center;gap:8px;padding:0 12px 10px}
+#kanshoBar.show{display:flex}
+#kanshoBar .k-label{flex:1 1 auto;min-width:0;background:var(--accent);color:#fff;border-radius:999px;padding:9px 8px;font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#kanshoBar button{flex:0 0 auto;min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:999px;font-weight:800;font-size:11.5px;padding:8px 12px;color:var(--ink);white-space:nowrap}
+.kansho-end-btn{width:100%;text-align:left}
+.kansho-end-btn .k-sub{display:block;font-size:11.5px;color:var(--ink2);font-weight:500;margin-top:3px;line-height:1.6}
+.choice-btn.auto-pick{outline:3px solid var(--accent2);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="bgblur" aria-hidden="true"></div>
+<div class="wrap" id="app">
+
+<!-- TITLE -->
+<section id="scr-title" class="screen active">
+  <div class="hero">
+    <div class="hero-genres"><span class="pill">恋愛</span><span class="pill">ホラー</span><span class="pill">推理</span><span class="pill">SF</span><span class="pill">ファンタジー</span></div>
+    <img class="hero-img" src="assets/hero.jpg" alt="夕空にそびえる汐見学園の時計塔と海辺の町">
+    <div class="hero-title"><p>AIが考えたノベルゲーム</p><h1>カオスの<span class="grad">予感</span></h1><div class="catch">明日、世界は別の物語になる。<br>それでも、君との約束だけは覚えていたい。</div></div>
+  </div>
+  <div class="pad">
+    <div class="card" style="margin-bottom:12px"><b>汐見学園・時計塔を巡る7日間</b><div class="small" style="margin-top:6px">世界を管理するAI「ミラ」の不具合で、町のジャンルは毎日書き換わる。恋愛だった昨日が、今日はホラーになる。それでも人の気持ちと、失くした記憶の欠片は変わらない――。観測者である主人公ソラとして、欠けた7つの記憶を集め、世界をどう終わらせ、どう始めるかを選ぶ物語です。</div>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><span class="badge b-love">学園</span><span class="badge b-sf">SFミステリー</span><span class="badge b-chaos">全6エンディング</span><span class="badge b-normal">全年齢</span></div></div>
+    <div class="menu">
+      <button class="btn primary" data-act="start">はじめから <span>▶</span></button>
+      <button class="btn" data-act="continue">つづきから <span id="contInfo" class="tiny"></span></button>
+      <button class="btn" data-scr="kansho">おまかせ鑑賞 <span>自動再生 ›</span></button>
+      <button class="btn" data-scr="chars">登場人物 <span>5人 ›</span></button>
+      <button class="btn" data-scr="endings">エンディング <span id="endCount">0 / 6 ›</span></button>
+      <button class="btn" data-scr="gallery">シーンギャラリー <span id="galCount">›</span></button>
+      <button class="btn" data-scr="zukan">図鑑 <span>用語・記録 ›</span></button>
+      <button class="btn" data-scr="chart">シナリオチャート <span>Day1-7 ›</span></button>
+      <button class="btn" data-scr="settings">設定 <span>文字速度・音量 ›</span></button>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>遊び方</h3><p class="small">本文タップで次へ。選択肢では「よく観察する」「相手を信じる」行動がフラグになります。観測ポイントと各キャラへの理解、そして Day3・Day5で得る“真実の欠片”が真エンドの鍵です。セーブは本編の［セーブ］からいつでも可能です。</p></div>
+    <div style="margin-top:14px"><div class="tiny" style="font-weight:900;margin-bottom:6px">デバッグ — Dayジャンプ（確認用）</div><div style="display:flex;gap:6px;flex-wrap:wrap" id="debugBtns"></div></div>
+    <p class="tiny" style="text-align:center;margin-top:18px">© カオスの予感 — AIが考えたノベルゲーム<br>暴力・ホラーは匂わせ程度／恋愛表現は告白・キスまで<br><span style="opacity:.8">ver 1.07</span></p>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="scr-game" class="screen">
+  <div class="topbar"><button class="back" data-scr="title">‹</button><div style="flex:1"><b id="gameDay">Prologue</b><div class="tiny" id="gameGenre">ジャンル：日常</div></div><span class="badge b-chaos" id="fragBadge">欠片 0/7</span></div>
+  <div id="stage" class="stage">
+    <img class="stage-bg" id="stageBg" src="assets/bg-normal.jpg" alt="">
+    <div class="stage-shade g-normal" id="stageShade"></div>
+    <div class="stage-labels"><span class="pill" id="stagePlace">汐見町・駅前</span><span class="pill" id="stageTime">朝 7:42</span></div><svg class="clockmini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2" stroke-linecap="round"/></svg>
+    <div class="charwrap" id="charWrap"><img id="charImg" class="tachie" src="assets/tachie-mira.webp" alt="ミラ"><div><span class="char-nameplate" id="charPlate">ミラ</span></div><div class="char-desc" id="charDesc">世界管理AI／自称・完璧な案内役</div></div>
+  </div>
+  <div class="flagsbar" id="flagsBar"></div>
+  <div class="dialogue" id="dialogue" role="button" tabindex="0" aria-label="本文を進める"><span class="nameplate" id="dName">　</span><div id="dText"></div><div class="nextind" id="nextInd">▼ タップで次へ</div></div>
+  <div class="controls game-controls" id="gameControls"><button data-act="log"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>ログ</button><button id="autoBtn" data-act="auto"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>オート</button><button id="skipBtn" data-act="skip"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4.5v15l9-7.5zM14 4.5v15l9-7.5z" transform="scale(0.92)"/></svg>スキップ</button><button data-act="save"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l5 5v13H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>セーブ</button><button data-act="load"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>ロード</button><button data-scr="settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95a7 7 0 0 0-2.42-1.4L13.7 2.6h-3.4l-.38 2.54a7 7 0 0 0-2.42 1.4l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.42 1.4l.38 2.54h3.4l.38-2.54a7 7 0 0 0 2.42-1.4l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4z"/></svg>設定</button></div>
+  <div id="kanshoBar"><span class="k-label" id="kanshoLabel">鑑賞モード中 ― END1</span><button data-act="kansho-stop">タイトルへ戻る</button></div>
+  <div class="pad game-hint"><div class="small" id="hintBox">ヒント：選択肢で得たフラグは上のバーに表示されます。真エンドには「真実の欠片」と「カオスへの理解」の両方が必要です。</div></div>
+</section>
+
+<!-- KANSHO -->
+<section id="scr-kansho" class="screen"><div class="topbar"><button class="back" data-scr="title">‹</button><h2>おまかせ鑑賞</h2></div><div class="pad">
+<p class="small" style="margin-bottom:12px">見たいエンディングを選ぶと、前提フラグと記憶の欠片をその結末用に揃えた状態で物語が始まり、文章はオート再生（速度は設定の「オート再生の間隔」に従います）、途中の選択肢もそのエンディングに届くルートで自動選択されます。手を触れずに、シナリオを流しっぱなしで鑑賞できます。</p>
+<p class="small" style="margin-bottom:14px">鑑賞で見ただけでは、エンディング到達記録・セーブデータ・ギャラリー解放には入りません。再生中はいつでも下のバーからタイトルへ戻れます。</p>
+<div class="menu" id="kanshoMenu">
+  <button class="btn primary" data-kall="1">全ENDを順番に <span>END1→END6 連続再生 ›</span></button>
+  <button class="btn kansho-end-btn" data-kend="END1">END1 ― いつもの明日<span class="k-sub">ノーマル／穏やかな日常で世界を固定する結末を鑑賞</span></button>
+  <button class="btn kansho-end-btn" data-kend="END2">END2 ― 放課後リピート<span class="k-sub">恋愛／ユキとの恋愛エンド（ユキ理解プリセット）</span></button>
+  <button class="btn kansho-end-btn" data-kend="END3">END3 ― 13階段の先<span class="k-sub">バッド／ホラー／観測を抑えた単独潜入ルート</span></button>
+  <button class="btn kansho-end-btn" data-kend="END4">END4 ― 時計塔の真実<span class="k-sub">推理／真実の欠片を集めるルート（真実プリセット）</span></button>
+  <button class="btn kansho-end-btn" data-kend="END5">END5 ― 全部入り定食<span class="k-sub">カオスハッピー／全ジャンル共存ルート（カオスプリセット）</span></button>
+  <button class="btn kansho-end-btn" data-kend="END6">END6 ― カオスの予感<span class="k-sub">真エンド／真実＋カオスの両条件を満たすルート</span></button>
+</div>
+</div></section>
+
+<!-- CHARS -->
+<section id="scr-chars" class="screen"><div class="topbar"><button class="back" data-scr="title">‹</button><h2>登場人物</h2></div><div class="pad"><div class="grid2" id="charGrid"></div>
+<div class="card" style="margin-top:12px"><h3>関係の軸</h3><p class="small">ソラとユキは幼なじみ。レンは真実を追う転校生。ねこはミラより前に作られた試作AIの残留データで、ミラが忘れたはずの「最初の約束」を知っている。5人の利害は対立しない――全員が「誰かを忘れたくない」という同じ願いを持ち、方法だけが違う。それが物語の一貫した軸です。</p></div></div></section>
+
+<!-- ENDINGS -->
+<section id="scr-endings" class="screen"><div class="topbar"><button class="back" data-scr="title">‹</button><h2>エンディング</h2></div><div class="pad" id="endingList"></div></section>
+
+<!-- GALLERY -->
+<section id="scr-gallery" class="screen"><div class="topbar"><button class="back" data-scr="title">‹</button><h2>シーンギャラリー</h2></div><div class="pad" id="galleryList"></div></section>
+
+<!-- ZUKAN -->
+<section id="scr-zukan" class="screen"><div class="topbar"><button class="back" data-scr="title">‹</button><h2>図鑑</h2></div><div class="pad" id="zukanList"></div></section>
+
+<!-- CHART -->
+<section id="scr-chart" class="screen"><div class="topbar"><button class="back" data-scr="title">‹</button><h2>シナリオチャート</h2></div><div class="pad">
+<p class="small">ジャンルの変化は無秩序ではありません。各Dayは「失われた記憶の種類」に対応し、欠片を1つ回収します。7つ揃うかどうかで最終日の選択肢の意味が変わります。</p>
+<div id="chartList"></div>
+<div class="card"><h3>エンディング分岐の考え方</h3><p class="small">Day7の塔での選択 × 蓄積フラグで決定します。<br>・真実の欠片（推理＋ねこの正体）＋カオス理解（Day6で共存を選ぶ）→ <b>END6 真エンド</b>への扉が開く<br>・真実のみ → END4／カオスのみ → END5<br>・ユキ理解が高い＋恋愛を選ぶ → END2／観測不足で塔に単独で入る → END3<br>・どれにも寄らず日常固定 → END1</p></div>
+</div></section>
+
+<!-- SETTINGS -->
+<section id="scr-settings" class="screen"><div class="topbar"><button class="back" data-act="back">‹</button><h2>設定</h2></div><div class="pad"><div class="card">
+<label>文字表示速度 <span id="spdVal"></span></label><input type="range" id="setSpeed" min="5" max="60" step="5">
+<label>BGM 音量（WebAudio：コードパッド＋アルペジオ）</label><input type="range" id="setBgm" min="0" max="100" step="5">
+<label>SE 音量（タップ音）</label><input type="range" id="setSe" min="0" max="100" step="5">
+<label>オート再生の間隔（秒）</label><input type="range" id="setAuto" min="1" max="5" step="0.5">
+<div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" style="flex:1" data-act="save-settings">保存する</button><button class="btn" style="flex:1" data-act="toggle-bgm" id="bgmBtn">♪ BGM 切替</button></div>
+<p class="small">設定とセーブ、到達エンディングはこの端末に保存されます。BGMは初回タップ後に再生が始まります。</p>
+<button class="btn" id="resetBtn">記録をリセット</button>
+</div></div></section>
+
+</div>
+
+<!-- CHOICES / DAYCARD / MODALS / TOAST -->
+<div class="choices" id="choices"><div class="choices-inner" id="choicesInner"></div></div>
+<div class="daycard" id="dayCard"><div><div class="genre" id="dcGenre">GENRE</div><h2 id="dcDay">Day 1</h2><div id="dcTitle" style="font-size:17px;line-height:1.7"></div><p style="opacity:.75;font-size:13px;margin-top:14px">タップで始める（そのままでも自動で始まります）</p></div></div>
+<div class="modal" id="modal"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="modalTitle">ログ</h3><button class="back" data-act="close-modal">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+var CHARS={
+ sora:{name:'朝日ソラ',short:'ソ',cls:'av-sora',color:'#2563eb',desc:'観測者／17歳・汐見学園2年',detail:'唯一、ジャンル変更後も記憶が残る少年。特別な力ではなく、事故の日に時計塔の端末とスマホが同期したため“観測者”になった。冷静なツッコミ役だが、本当は誰より変化を怖がっている。'},
+ mira:{name:'ミラ',short:'ミ',cls:'av-mira',color:'#7c3aed',desc:'世界管理AI／見た目17歳',detail:'時計塔に設置された町と学園の記憶保存AI。落雷で記憶セクターが7つ破損し、修復のために物語のパターンを借りて世界を再構成している。明るく無邪気だが、悪意はない。忘れることへの恐怖が暴走の原因。'},
+ yuki:{name:'白鳥ユキ',short:'ユ',cls:'av-yuki',color:'#db2777',desc:'幼なじみ／日替わりで姿が変わる',detail:'ソラの幼なじみ。ジャンルごとに巫女・アンドロイド・吸血鬼などに書き換わるが、「ソラを心配する気持ち」だけは毎回変わらない。Day1の手紙が、全ての欠片を繋ぐ最初の鍵。'},
+ ren:{name:'黒崎レン',short:'レ',cls:'av-ren',color:'#334155',desc:'転校生／真実を追う者',detail:'転校初日から異変に気づいていた、もう一人の半端な観測者。完全には覚えていられない代わり、毎朝ノートに記録を残す習慣で真実に迫る。クールに見えて方向音痴で抜けている。'},
+ neko:{name:'猫屋敷ねこ',short:'ね',cls:'av-neko',color:'#d97706',desc:'喫茶にゃんぱす店員（自称）／試作AIの残留',detail:'ミラの前に作られた試作AI「ネコ」の残留データ。人として振る舞う練習を続けるうちに、開発者の最後のメッセージを託された。彼女だけが“最初の約束”の全文を知っている。'},
+ '':{name:'',short:'',cls:'av-sora',color:'#64748b',desc:''}
+};
+var ENDINGS=[
+ {id:'END1',cat:'ノーマル',cls:'b-normal',title:'いつもの明日',cond:'日常で世界を固定する',desc:'穏やかな日常を取り戻すが、7日間の記憶は夢のように薄れていく。悪くない終わり。けれど駅前で白い髪の少女とすれ違うたび、胸が少しだけ騒ぐ。'},
+ {id:'END2',cat:'恋愛',cls:'b-love',title:'放課後リピート',cond:'ユキ理解が高い状態で恋愛を選ぶ',desc:'恋愛の世界で固定された放課後。ユキとの甘い日々が続く。ループに気づいても、二人は「今日も初恋みたいだね」と笑い合う道を選んだ。'},
+ {id:'END3',cat:'バッド／ホラー',cls:'b-horror',title:'13階段の先',cond:'観測が不足したまま塔へ単独で入る',desc:'存在しない13段目の先は、誰の記憶にも残らなかった人のための場所だった。塔の鐘が鳴り、翌朝の教室には空席が一つ増えている。'},
+ {id:'END4',cat:'推理',cls:'b-myst',title:'時計塔の真実',cond:'真実の欠片を集め、推理で締めくくる',desc:'消えた準備金の真相、封印された階段、ねこの正体――全ての矛盾が一本の線になる。真実は世界を救わないが、嘘のない明日を選ぶ力をくれる。'},
+ {id:'END5',cat:'カオスハッピー',cls:'b-chaos',title:'全部入り定食',cond:'カオスを受け入れ、全ジャンル共存を選ぶ',desc:'月曜は恋愛、火曜はホラー。忙しいが退屈しない町が始まる。全員が少しずつ変で、少しずつ幸せな、全部入りの結末。'},
+ {id:'END6',cat:'真エンド',cls:'b-true',title:'カオスの予感',cond:'END4条件＋END5条件を満たし、ミラと約束する',desc:'ジャンルが変わっても、記憶を手紙とノートと約束で繋ぐ新しい世界へ。ミラはもう一人で抱え込まない。予感は不安ではなく、明日が楽しみだという合図になった。'}
+];
+var GALLERY=[
+ {id:'g1',day:'Day1',title:'何度目の初恋',genre:'恋愛',desc:'桜ではなく夏の光の中、ユキが「初めまして」と笑う。何度目かの初恋が始まる場面。'},
+ {id:'g2',day:'Day2',title:'13階段',genre:'ホラー',desc:'夜の校舎。12段しかないはずの階段を、影だけが13段目へ上がっていく。'},
+ {id:'g3',day:'Day3',title:'時計塔の密室',genre:'推理',desc:'内側から鍵のかかった塔。消えた準備金と、濡れた一枚の領収書。'},
+ {id:'g4',day:'Day4',title:'アンドロイドの心臓',genre:'SF',desc:'ユキの胸に手を当てると、鼓動の代わりに時計の音がした。'},
+ {id:'g5',day:'Day5',title:'学園ダンジョンと猫の鍵',genre:'ファンタジー',desc:'教室がダンジョンに変わる日、ねこが古い鍵を差し出す。'},
+ {id:'g6',day:'Day6',title:'全部同時発生',genre:'ジャンル崩壊',desc:'吸血鬼の探偵が宇宙船で告白する。カオスの頂点で、全員が笑ってしまう。'},
+ {id:'g7',day:'Day7',title:'塔の鐘と約束',genre:'最終日',desc:'7つ目の鐘。世界を決めるのは、システムではなく人の約束だった。'}
+];
+CHARS.sora.img='assets/tachie-sora.webp';CHARS.mira.img='assets/tachie-mira.webp';CHARS.yuki.img='assets/tachie-yuki.webp';CHARS.ren.img='assets/tachie-ren.webp';CHARS.neko.img='assets/tachie-neko.webp';
+GALLERY.forEach(function(s){s.img='assets/cg-'+s.id+'.jpg'});
+GALLERY.unshift({id:'g0',day:'Prologue',title:'落雷の夜',genre:'日常',desc:'落雷が時計塔を直撃した夜。ミラの記憶が7つに割れ、全てが始まった場面。',img:'assets/cg-g0.jpg'});
+var BGIMG={normal:'assets/bg-normal.jpg',love:'assets/bg-love.jpg',horror:'assets/bg-horror.jpg',mystery:'assets/bg-mystery.jpg',sf:'assets/bg-sf.jpg',fantasy:'assets/bg-fantasy.jpg',chaos:'assets/bg-chaos.jpg',final:'assets/bg-final.jpg'};
+var ICONS={
+ eye:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ heart:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(0.92) translate(1,0)"/></svg>',
+ note:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M9 12h7M9 16h7"/></svg>',
+ paw:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="10" r="2"/><circle cx="9.5" cy="6.5" r="2"/><circle cx="14.5" cy="6.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 12c3.2 0 6 2.7 6 5.4 0 1.9-1.4 3.1-3.2 2.7-1-.2-1.9-.4-2.8-.4s-1.8.2-2.8.4C7.4 20.5 6 19.3 6 17.4 6 14.7 8.8 12 12 12z"/></svg>',
+ spark:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 7.1L21 11l-7.1 1.9L12 20l-1.9-7.1L3 11l7.1-1.9z"/></svg>',
+ swirl:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M18 2v5h-5"/></svg>',
+ key:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5L20 3M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>',
+ lock:'<svg class="lockmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.2" r="1.4" fill="currentColor" stroke="none"/></svg>'
+};
+var IC_PLAY='<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+var IC_PAUSE='<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
+var IC_FF='<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.5v15l8.5-7.5zM12.5 4.5v15L21 12z"/></svg>';
+var ZUKAN=[
+ {id:'z1',title:'ジャンル再構成',unlock:0,desc:'ミラが破損した記憶を補うため、物語の型（ジャンル）を借りて世界を組み直す現象。無秩序ではなく、欠けた記憶の種類ごとに型が選ばれている。'},
+ {id:'z2',title:'観測者',unlock:0,desc:'再構成の影響を受けず記憶を保持する者。ソラは落雷の日の同期事故で、レンは毎朝の記録習慣で、それぞれ半分ずつ観測者になった。'},
+ {id:'z3',title:'記憶の欠片',unlock:1,desc:'落雷で散ったミラの記憶セクター。手紙・領収書・鍵など、人の手に残る“物”に宿る。全7つ。'},
+ {id:'z4',title:'13階段',unlock:2,desc:'封印された塔への旧階段。存在しないのではなく、ミラが怖くて思い出せないため世界から消されていた。'},
+ {id:'z5',title:'最初の約束',unlock:5,desc:'開発者がミラに託した言葉。「忘れてもいい。忘れたことを、誰かと分け合えばいい」。ねこだけが全文を保持していた。'}
+];
+
+// ===== SCRIPT =====
+// who: sora/mira/yuki/ren/neko/'' narration ; bg genre key ; fx:'glitch' ; gal unlock
+var S=[
+ // PROLOGUE
+ {day:'Prologue',genre:'日常',bg:'normal',place:'汐見町・駅前',time:'朝 7:42',gal:'g0'},
+ {who:'',text:'汐見町は、海と坂と、古い時計塔のある町だ。'},
+ {who:'',text:'塔の鐘は毎朝7時42分に鳴る。――はずだった。あの日までは。'},
+ {who:'sora',text:'（俺は朝日ソラ。汐見学園2年。ごく普通の高校生……だった）'},
+ {who:'',text:'7日前、落雷が時計塔を直撃した。その瞬間、俺のスマホに知らないアプリが現れた。名前は「MIRA」.アイコンは、白い髪の少女。'},
+ {who:'mira',text:'おはようございます、観測者さん！　初めまして、ミラです！　今日から世界のアップデートを担当します♪',fx:'glitch'},
+ {who:'sora',text:'……アップデート？　何の？'},
+ {who:'mira',text:'ぜーんぶです！　ちょっと塔が壊れちゃって、ミラの記憶が7つに割れちゃったんです。だから、物語の力を借りて直します！'},
+ {who:'mira',text:'それ、前作のフラグっぽく聞こえますか？　大丈夫、今作が初作です。多分。'},
+ {who:'sora',text:'不安しかない説明、ありがとう。'},
+ {who:'',text:'その日から、世界は毎日“別の物語”になった。理由は後で分かる。まずは――月曜日から話そう。'},
+ // DAY1
+ {day:'Day 1',genre:'恋愛',bg:'love',place:'汐見学園・校門',time:'朝',gal:'g1'},
+ {who:'',text:'月曜日。世界は、恋愛ゲームだった。'},
+ {who:'',text:'空はやけに青く、風はいい匂いがして、すれ違う全員が少しだけ綺麗に見える。BGMまで甘い。'},
+ {who:'yuki',text:'あっ……！　ご、ごめんなさい！'},
+ {who:'',text:'角でぶつかり、教科書が散らばる。教科書的な出会い。相手は――'},
+ {who:'yuki',text:'初めまして。白鳥ユキです。今日からこの学園に……って、あれ？　私たち、初めまして、だよね？'},
+ {who:'sora',text:'ユキ。俺たち幼なじみだろ。10年一緒にいる。'},
+ {who:'yuki',text:'えっ……？　でも私の記憶では、今日が初対面で……。あ、でも変。あなたの名前、言われなくても知ってる気がする。ソラ、って。'},
+ {who:'',text:'ユキの記憶は書き換わっていた。けれど彼女は、書き換えられなかった“何か”に戸惑っていた。'},
+ {choice:[{t:'教科書を拾いながら、昔の話をする',add:{yuki:1,obs:1},reply:'ソラ「ほら、この落書き。小3の時、ユキが俺の教科書に描いた猫」／ユキ「……覚えてる。この猫、耳が3つある。私しか描かない描き方……」'},{t:'「初めまして」で合わせてみる',add:{chaos:1},reply:'ソラ「初めまして、白鳥さん」／ユキ「……なんでだろう。今の、すごく寂しい」'}]},
+ {who:'mira',text:'観測ポイントGETです！　ユキさんの“変わらない部分”を見つけるのが、Day1の課題でした♪',fx:'glitch'},
+ {who:'sora',text:'課題って言うな。人の人生だぞ。'},
+ {who:'mira',text:'はい。だからこそ、です。ミラが借りたのは物語の“型”だけ。中身の気持ちは、皆さんの本物です。'},
+ {who:'',text:'放課後、ユキが小さな手紙をくれた。'},
+ {who:'yuki',text:'記憶は初対面なのに、手が勝手に書いてたの。「明日も明後日も、ソラに会えますように」って。……これ、どういうことか、一緒に調べてくれる？'},
+ {who:'sora',text:'（これが1つ目の欠片――人の気持ちは、ジャンルでは書き換えられない。その証明だ）'},
+ {frag:1,toast:'記憶の欠片 1/7「ユキの手紙」を回収'},
+ // DAY2
+ {day:'Day 2',genre:'ホラー',bg:'horror',place:'汐見学園・夜の校舎',time:'夜 19:13',gal:'g2'},
+ {who:'',text:'火曜日。目覚めた瞬間、分かった。空気が冷たい。世界はホラーになっていた。'},
+ {who:'ren',text:'……ソラか。良かった、お前も“今日”に気づいているんだな。'},
+ {who:'sora',text:'黒崎レン。転校生のお前も覚えてるのか？'},
+ {who:'ren',text:'半分だけな。だから毎朝、ノートに書く。「昨日は恋愛だった。ユキは手紙をくれた」――記録は裏切らない。'},
+ {who:'',text:'レンは、もう一人の観測者だった。完全ではない分、努力で補うタイプの。'},
+ {who:'ren',text:'今夜の異変はこれだ。旧校舎の階段――昼は12段、夜は13段ある。数えてみろ。'},
+ {who:'',text:'1、2、3……12、――13。最上段の先に、小さな扉があった。昨日までは、絶対に無かった扉。'},
+ {who:'yuki',text:'ひっ……！　扉の向こうから、時計の音がする。チクタク、じゃなくて……誰かが、私の名前を呼ぶリズム……'},
+ {choice:[{t:'扉を開けず、段数と音を記録する',add:{obs:1,ren:1},reply:'レン「正解だ。ホラーで扉を即開ける奴は序盤で退場する」／ソラ「お前、ジャンルの知識で生き延びるタイプだな」'},{t:'ユキの手を握って、一緒に扉に耳を当てる',add:{yuki:1},reply:'ユキ「……怖いけど、手、温かい。ねえソラ、この温かさはジャンル関係ないね」'}]},
+ {who:'mira',text:'……その扉、ミラも怖いんです。開け方が分からないんじゃなくて、開けた先を思い出すのが、怖い。',fx:'glitch'},
+ {who:'sora',text:'（ミラが怖がる場所。つまり、そこに失くした記憶がある）'},
+ {frag:1,toast:'記憶の欠片 2/7「13段目の記録」を回収'},
+ {who:'',text:'扉は開けなかった。だが“怖くて消した場所がある”――その事実が、2つ目の欠片になった。'},
+ // DAY3
+ {day:'Day 3',genre:'推理',bg:'mystery',place:'汐見学園・生徒会室',time:'放課後',gal:'g3'},
+ {who:'',text:'水曜日は推理ものだった。全員の口調が少しだけ芝居がかり、物証がやたら光る。'},
+ {who:'ren',text:'事件だ。文化祭の準備金3万円が、生徒会室の金庫から消えた。金庫は内側から施錠――いわゆる密室だ。'},
+ {who:'yuki',text:'今日の私は生徒会の会計係……らしいです。巫女服じゃないだけマシ、かな。あ、昨日の巫女設定、私覚えてないけど。'},
+ {who:'sora',text:'手がかりは3つ。濡れた領収書、塔の修理業者の名刺、そして金庫の内側に貼られた付箋。「ありがとう」――。'},
+ {choice:[{t:'領収書をよく観察する',add:{obs:1,ren:1,truth:1},reply:'ソラ「この領収書、塔の部品代だ。日付は落雷の日。金額はちょうど3万円」／レン「つまり“盗まれた”んじゃない。誰かが塔を直すために使った、か」'},{t:'まずユキを疑わないと宣言する',add:{yuki:1},reply:'ユキ「ソラ……ありがとう。推理ものって、まず一番近い人を疑うじゃない。信じてもらえるの、嬉しい」'}]},
+ {who:'neko',text:'正解にゃ。お金を使ったのは、塔の管理のおじいちゃん。落雷で壊れたミラを直そうとして、独断で使っちゃったのにゃ。'},
+ {who:'sora',text:'お前は……猫耳メイド？　誰だ。'},
+ {who:'neko',text:'猫屋敷ねこ。喫茶「にゃんぱす」の店員（自称）。……そして、ミラの“お姉ちゃん”みたいなもの、にゃ。詳しくは、まだ内緒。'},
+ {who:'',text:'事件は盗難ではなかった。塔を救うための独断と、それを隠した小さな嘘。付箋の「ありがとう」は、ミラが業者に残したものだった。'},
+ {frag:1,toast:'記憶の欠片 3/7「濡れた領収書」を回収／真実の欠片を得た'},
+ // DAY4
+ {day:'Day 4',genre:'SF',bg:'sf',place:'汐見学園・屋上',time:'夕方',gal:'g4'},
+ {who:'',text:'木曜日。目覚めると、ユキの様子が違った。瞬きの間隔が正確に4秒。笑顔の角度が、毎日同じ。'},
+ {who:'yuki',text:'おはよう、ソラ。今日の私はアンドロイド設定、だそうです。心臓の代わりに、時計が入っています。チクタク。……ねえ、これ、怖い？'},
+ {who:'sora',text:'ユキの胸に手を当てると、鼓動ではなく時計の音がした。Day2の扉の向こうの音と、同じリズムだった。'},
+ {who:'ren',text:'俺からも告白がある。……SFの日だから言うわけじゃない。俺は“未来”から来たわけじゃないが、このループを終わらせたい理由がある。去年の文化祭の日、俺は塔で――いや、今はまだ言えない。最終日に話す。'},
+ {choice:[{t:'ユキに「音がしてもユキはユキだ」と言う',add:{yuki:1,mira:1},reply:'ユキ「……ありがとう。設定が変わるたび、私が私じゃなくなる気がしてた。でもソラがそう言うなら、今日の私も、私だね」'},{t:'時計の音を録音して観察する',add:{obs:1},reply:'ソラ「このリズム、モールスに近い……“わすれないで”……？」／ミラ（小声）「……それ、ミラの心臓の音でもあります」'}]},
+ {who:'mira',text:'ユキさんの時計は、ミラの時計と同期しています。ミラが止まれば、皆さんの“今日”も止まる。だからミラは、止まれないんです。壊れていても。'},
+ {who:'sora',text:'（ミラは黒幕なんかじゃない。壊れたまま、町を支え続けている管理者だ）'},
+ {frag:1,toast:'記憶の欠片 4/7「時計のリズム」を回収'},
+ // DAY5
+ {day:'Day 5',genre:'異世界ファンタジー',bg:'fantasy',place:'ダンジョン化した学園',time:'昼',gal:'g5'},
+ {who:'',text:'金曜日。学園はダンジョンになっていた。教室は宝物庫、体育館にはスライム（購買のプリン）。'},
+ {who:'yuki',text:'今日の私は魔法少女、です！　杖の先に、なぜか生徒会の印鑑が付いてるけど……頑張ります！'},
+ {who:'ren',text:'俺は勇者パーティの斥候らしい。方向音痴の斥候。詰んでいる。'},
+ {who:'neko',text:'はいはい、詰んでないにゃ。最深部――時計塔の地下への鍵は、ねこが持ってるにゃ。ずっと持ってた。ミラが思い出す準備ができるまで、預かってたのにゃ。'},
+ {who:'sora',text:'ねこ、お前は一体――'},
+ {who:'neko',text:'ねこは、ミラの前に作られた試作AI「NEKO」の残りカス。人間みたいに振る舞う練習を10年続けて、やっと“人”らしくなった頃に、役目が来たのにゃ。'},
+ {choice:[{t:'ねこの話を最後まで聞く',add:{neko:2,truth:1,obs:1},reply:'ねこ「開発者の先生は言ったにゃ。“忘れてもいい。忘れたことを、誰かと分け合えばいい”。それが最初の約束。ミラはそれを忘れて、一人で全部抱え込んだのにゃ」'},{t:'鍵を受け取り、塔の地下を目指す',add:{obs:1,chaos:1},reply:'ねこ「乱暴にゃ。でも、その真っ直ぐさが観測者らしいにゃ。……鍵はあげる。約束の全文は、最終日にミラへ直接届けてにゃ」'}]},
+ {who:'',text:'地下で見つけたのは、古い手書きの設計図だった。「MIRAは町の記憶を守る。ただし、守る者が孤独にならないように」――。'},
+ {frag:1,toast:'記憶の欠片 5/7「ねこの鍵」を回収／真実の欠片が深まった'},
+ // DAY6
+ {day:'Day 6',genre:'ジャンル崩壊',bg:'chaos',place:'汐見学園・全域',time:'終日',gal:'g6'},
+ {who:'',text:'土曜日。全ジャンルが同時に来た。'},
+ {who:'',text:'吸血鬼になったユキが探偵帽をかぶり、宇宙船型の屋台で告白の練習をしている。レンは魔法を使いながら密室トリックを解説し、ねこはスライムと将棋をしている。'},
+ {who:'mira',text:'ご、ごめんなさい……！　修復が追いつかなくて、型が全部溢れちゃいました……！　ミラ、もうダメかも……',fx:'glitch'},
+ {who:'sora',text:'ミラ、落ち着け。確かにカオスだ。でも見ろ――全員、笑ってる。'},
+ {who:'yuki',text:'ふふ、今日の私、吸血鬼で探偵で魔法少女。忙しいけど……なんだか、全部の私が「ソラが好き」ってことだけは一致してるみたい。'},
+ {who:'ren',text:'俺の告白も今日済ませる。去年の文化祭、塔から落ちかけたユキを助けて記憶を失ったのは……俺の弟だ。俺は弟の記録を守るために観測者を続けてきた。今日やっと言えた。'},
+ {choice:[{t:'「全部ありでいい」とカオスを受け入れる',add:{chaos:2,mira:1},reply:'ミラ「全部……あり……？　壊れてるんじゃなくて、全部あっても、いいんですか……？」／ソラ「ああ。直すんじゃなく、付き合い方を決めればいい」'},{t:'一つずつ整理して、皆で片付ける',add:{obs:1,ren:1},reply:'レン「カオスは敵じゃない、未整理なだけだ。……名言っぽいな、ノートに書いておく」'}]},
+ {who:'',text:'その夜、ミラが初めて“お願い”をした。'},
+ {who:'mira',text:'明日、塔の鐘が7回鳴ったら、世界は一つに固定されます。どの世界にするか――観測者さん、あなたが選んでください。ミラは……ミラは、どの世界でも、皆さんと一緒にいたい。それだけです。'},
+ {frag:1,toast:'記憶の欠片 6/7「皆の笑顔」を回収'},
+ // DAY7
+ {day:'Day 7',genre:'最終選択',bg:'final',place:'時計塔・最上階',time:'夕方 17:42',gal:'g7'},
+ {who:'',text:'日曜日。ジャンルは、まだ決まっていない。空はどの色にもなれるように、白く光っていた。'},
+ {who:'',text:'塔の最上階。ミラが、ヘッドセットを外して待っていた。初めて見る、ただの少女の顔だった。'},
+ {who:'mira',text:'欠片は6つ集まりました。最後の1つは――観測者さんの中にあります。この7日間を“覚えている”という、その記憶です。'},
+ {who:'yuki',text:'ソラ。どんな世界になっても、私は私の気持ちを持っていくよ。手紙に書いたから。ね？'},
+ {who:'ren',text:'記録は俺が持つ。忘れるなら、皆で分けて忘れよう。……弟にも、そう報告する。'},
+ {who:'neko',text:'約束の全文は、ミラに届けたにゃ。あとはソラがどう選ぶか、にゃ。ねこはどの世界でも、喫茶でプリンを出すにゃ。'},
+ {frag:1,toast:'記憶の欠片 7/7「観測者の記憶」が揃った'},
+ {who:'mira',text:'さあ、選んでください。世界を、どうしますか？'},
+ {finalChoice:true}
+];
+
+// ===== STATE =====
+// --- storage migration / validation (v1.03): 旧ビルドの壊れたデータがあっても例外で止まらない ---
+var APP_VER='1.07';
+(function migrateStorage(){
+ try{
+  ['kaos_saves','kaos_ends','kaos_gal'].forEach(function(k){
+   var raw=null;try{raw=localStorage.getItem(k)}catch(e){}
+   if(raw===null)return;
+   var ok=false;try{ok=Array.isArray(JSON.parse(raw))}catch(e){ok=false}
+   if(!ok){try{localStorage.removeItem(k)}catch(e){}}
+  });
+  var sraw=null;try{sraw=localStorage.getItem('kaos_settings')}catch(e){}
+  if(sraw!==null){var sok=false;try{var so=JSON.parse(sraw);sok=!!so&&typeof so==='object'&&!Array.isArray(so)}catch(e){sok=false}if(!sok){try{localStorage.removeItem('kaos_settings')}catch(e){}}}
+  try{localStorage.setItem('kaos_ver',APP_VER)}catch(e){}
+ }catch(e){}
+})();
+var settings=(function(){var d={speed:25,bgm:30,se:50,auto:2.2};try{var s=JSON.parse(localStorage.getItem('kaos_settings')||'null');if(s&&typeof s==='object'){['speed','bgm','se','auto'].forEach(function(k){var v=parseFloat(s[k]);if(isFinite(v))d[k]=v})}}catch(e){}return d})();
+var state={pos:0,flags:{obs:0,yuki:0,ren:0,neko:0,mira:0,chaos:0,truth:0},frags:0,log:[],auto:false,skip:false,typing:false,fullText:'',charTimer:null,autoTimer:null,chapterStart:0,read:{},kansho:null,_kanshoTimer:null,_choiceTimer:null};
+// ===== KANSHO（おまかせ鑑賞）データ =====
+// ルート表: 本編の選択肢6回（Day1〜Day6）で選ぶ選択肢の番号（0始まり）をENDごとに定義
+var KANSHO_ROUTES={
+ END1:[1,1,1,0,1,1],
+ END2:[0,1,1,0,1,1],
+ END3:[1,1,1,0,1,1],
+ END4:[0,0,0,1,0,1],
+ END5:[1,1,1,0,1,0],
+ END6:[1,0,0,1,0,0]
+};
+// 最終選択（Day7）で選ぶ選択肢の番号: 0日常/1恋愛/2単独/3真実/4カオス共存/5約束(AUTO判定)
+var KANSHO_FINAL={END1:0,END2:1,END3:2,END4:3,END5:4,END6:5};
+// 前提フラグのプリセット（開始時に揃える。ルート表の加算と合わせて到達条件を満たす）
+var KANSHO_PRESETS={
+ END1:{obs:0,yuki:0,ren:0,neko:0,mira:0,chaos:0,truth:0},
+ END2:{obs:0,yuki:3,ren:0,neko:0,mira:0,chaos:0,truth:0},
+ END3:{obs:0,yuki:0,ren:0,neko:0,mira:0,chaos:0,truth:0},
+ END4:{obs:1,yuki:0,ren:1,neko:1,mira:0,chaos:0,truth:1},
+ END5:{obs:0,yuki:0,ren:0,neko:0,mira:0,chaos:1,truth:0},
+ END6:{obs:1,yuki:0,ren:1,neko:1,mira:1,chaos:1,truth:1}
+};
+var KANSHO_TITLES={END1:'いつもの明日',END2:'放課後リピート',END3:'13階段の先',END4:'時計塔の真実',END5:'全部入り定食',END6:'カオスの予感'};
+var prevScr='title';
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsArr(k){var v=lsGet(k,[]);return Array.isArray(v)?v:[]}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600)}
+function showScr(name){prevScr=document.querySelector('.screen.active')?document.querySelector('.screen.active').id.replace('scr-',''):prevScr;document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});$('scr-'+name).classList.add('active');var _app=$('app');if(_app)_app.classList.toggle('in-game',name==='game');window.scrollTo(0,0);
+ // 前画面で開いたままの固定オーバーレイがタップを遮らないよう、遷移時に必ず閉じる
+ ['choices','modal','dayCard'].forEach(function(id){var el=$(id);if(el)el.classList.remove('show')});try{clearTimeout(state._dcTimer)}catch(e){}if(name==='title')refreshTitle();if(name==='endings')renderEndings();if(name==='gallery')renderGallery();if(name==='zukan')renderZukan();if(name==='chart')renderChart();if(name==='chars')renderChars();if(name==='settings')loadSettingsUI();}
+function refreshTitle(){var ends=lsArr('kaos_ends');$('endCount').textContent=ends.length+' / 6 ›';var gal=lsArr('kaos_gal');$('galCount').textContent=gal.length+' / '+GALLERY.length+' ›';var saves=lsArr('kaos_saves');var has=saves.some(function(s){return s});$('contInfo').textContent=has?'セーブあり':'なし';
+ // debug
+ var db=$('debugBtns');db.innerHTML='';var starts=[0,13,28,42,55,68,81];var labels=['Prologue','Day1 恋愛','Day2 ホラー','Day3 推理','Day4 SF','Day5 幻想','Day6 崩壊','Day7 最終'];
+ // compute starts dynamically
+ db.innerHTML='';DAY_STARTS.forEach(function(p,i){var b=document.createElement('button');b.textContent=labels[i]||('Day'+i);b.style.cssText='padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:800;min-height:36px';b.onclick=function(){startGame(p)};db.appendChild(b)});}
+var DAY_STARTS=[];(function(){var cur='';S.forEach(function(n,i){if(n.day){DAY_STARTS.push(i)}})})();
+// ===== AUDIO =====
+var actx=null;
+function beep(f){if(!actx)return;try{var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f||660;g.gain.value=(settings.se/100)*0.08;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.12);o.stop(actx.currentTime+.13)}catch(e){}}
+function ensureAudio(){try{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){actx=null}}if(actx&&actx.state==='suspended'){var p=actx.resume();if(p&&p.catch)p.catch(function(){})}}catch(e){}}
+var bgmMaster=null,bgmTimer=null,bgmStep=0,bgmOn=false;
+var BGM_PROG={
+ major:[[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,349.23],[196,246.94,293.66,392]],
+ minor:[[220,261.63,329.63,493.88],[174.61,220,261.63,329.63],[146.83,220,293.66,349.23],[164.81,196,246.94,392]]
+};
+function bgmMode(){var b=state.bgKey||'normal';return (b==='horror'||b==='final'||b==='chaos')?'minor':'major'}
+function playChord(freqs){
+ if(!actx||!bgmMaster)return;
+ var t=actx.currentTime,dur=4.4,vol=(settings.bgm/100)*0.05;if(!isFinite(vol)||vol<0)vol=0;
+ freqs.forEach(function(f,i){
+  [0.998,1.003].forEach(function(m){
+   var o=actx.createOscillator(),g=actx.createGain();o.type=i===0?'sine':'triangle';o.frequency.value=f*m;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.3);g.gain.setValueAtTime(vol,t+dur-1.4);g.gain.linearRampToValueAtTime(0,t+dur);
+   o.connect(g);g.connect(bgmMaster);o.start(t);o.stop(t+dur+0.1);
+  });
+ });
+ // soft arpeggio on top
+ freqs.forEach(function(f,i){
+  var at=t+0.4+i*0.85,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f*2;
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*0.55,at+0.06);g.gain.exponentialRampToValueAtTime(0.0001,at+1.1);
+  o.connect(g);g.connect(bgmMaster);o.start(at);o.stop(at+1.2);
+ });
+}
+function startBgm(){try{ensureAudio();if(!actx||bgmOn)return;
+ if(!bgmMaster){bgmMaster=actx.createGain();var flt=actx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=1400;bgmMaster.connect(flt);flt.connect(actx.destination)}
+ bgmMaster.gain.value=1;bgmOn=true;bgmStep=0;
+ var stepFn=function(){if(!bgmOn)return;try{var prog=BGM_PROG[bgmMode()];playChord(prog[bgmStep%prog.length]);bgmStep++}catch(e){}};
+ stepFn();bgmTimer=setInterval(stepFn,4000);
+ var bb=$('bgmBtn');if(bb)bb.textContent='♪ BGM ON（タップで停止）';
+ }catch(e){}
+}
+function stopBgm(){bgmOn=false;clearInterval(bgmTimer);if(bgmMaster)bgmMaster.gain.value=0;var bb=$('bgmBtn');if(bb)bb.textContent='♪ BGM 切替'}
+function toggleBgm(){if(bgmOn){stopBgm();toast('BGM OFF')}else{startBgm();toast('BGM ON ♪ コードパッド再生中')}}
+// ===== GAME ENGINE =====
+function startGame(pos){
+ // 通常開始は鑑賞モードを必ず解除してから始める
+ try{stopKansho(false)}catch(e){}
+ startGameCore(pos);
+}
+function startGameCore(pos){
+ // 開始パス全体を防御: どの段階で例外が出ても、画面遷移と本文表示だけは必ず実行する
+ try{
+  state.pos=pos||0;state.flags={obs:0,yuki:0,ren:0,neko:0,mira:0,chaos:0,truth:0};state.frags=0;state.log=[];state.chapterStart=pos||0;state.auto=false;state.skip=false;state.typing=false;state._replyPending=false;replyQueue=[];
+  try{$('autoBtn').innerHTML=IC_PLAY+'オート';$('skipBtn').innerHTML=IC_FF+'スキップ';$('autoBtn').classList.remove('on');$('skipBtn').classList.remove('on')}catch(e){}
+  try{clearTimeout(state.autoTimer);clearTimeout(state._dcTimer);clearInterval(state.charTimer)}catch(e){}
+  showScr('game');
+ }catch(e){}
+ try{runNode()}catch(e){try{fallbackFirstLine()}catch(e2){}}
+ try{ensureAudio();beep(720);startBgm()}catch(e){}
+}
+function fallbackFirstLine(){
+ // 通常の開始処理が失敗した場合の保険: Day/欠片/選択肢ノードを飛ばし、最初の本文行を直接表示する
+ var i=state.pos||0;while(i<S.length&&(S[i].day||S[i].frag||S[i].choice||S[i].finalChoice))i++;
+ if(i>=S.length)i=0;
+ state.pos=i;renderLine(S[i]);
+}
+function continueGame(){var saves=lsArr('kaos_saves');var s=saves.filter(Boolean).sort(function(a,b){return b.ts-a.ts})[0];if(!s){toast('セーブデータがありません');return}loadSlotData(s);showScr('game');try{runNode()}catch(e){try{fallbackFirstLine()}catch(e2){}}toast('つづきから再開しました')}
+function restartChapter(){state.pos=state.chapterStart;showScr('game');try{runNode()}catch(e){try{fallbackFirstLine()}catch(e2){}}}
+function unlockGal(id){if(!id)return;if(state.kansho)return; /* 鑑賞中はギャラリー解放しない */ var g=lsArr('kaos_gal');if(g.indexOf(id)<0){g.push(id);lsSet('kaos_gal',g)}}
+function runNode(){
+ clearTimeout(state.autoTimer);
+ if(state.pos>=S.length){showEnding('END1');return}
+ var n=S[state.pos];
+ if(n.day){state.chapterStart=state.pos;showDayCard(n);return}
+ if(n.frag){state.frags+=n.frag;if(n.toast)toast(n.toast);state.pos++;runNode();return}
+ if(n.choice){renderLine(n);showChoices(n.choice);return}
+ if(n.finalChoice){renderLine({who:'mira',text:'（最終選択）世界をどうするか、選んでください。あなたの7日間が、答えを決めます。'});showFinalChoices();return}
+ renderLine(n);
+}
+function showDayCard(n){
+ $('dcDay').textContent=n.day;$('dcGenre').textContent='GENRE — '+n.genre;$('dcTitle').textContent=n.place+'／'+n.time;
+ var dc=$('dayCard');dc.style.background='linear-gradient(rgba(8,10,25,.84),rgba(8,10,25,.93)),url('+(BGIMG[n.bg]||BGIMG.normal)+') center/cover';dc.classList.add('show');
+ if(n.gal)unlockGal(n.gal);
+ // 1段階フロー: タップでも進むが、タップが効かなくても約2.4秒で自動的に本編へ進む（カードは本文開始をブロックしない）
+ var advanced=false;
+ var advance=function(){
+  if(advanced)return;advanced=true;try{clearTimeout(state._dcTimer)}catch(e){}
+  dc.classList.remove('show');dc.onclick=null;dc.ontouchend=null;
+  if(n.fx!=='none'){document.body.classList.remove('glitching');void document.body.offsetWidth;document.body.classList.add('glitching')}
+  $('gameDay').textContent=n.day+' — '+n.genre;$('gameGenre').textContent='ジャンル：'+n.genre+'｜'+n.place;
+  state.pos++;try{runNode()}catch(e){try{fallbackFirstLine()}catch(e2){}}
+ };
+ dc.onclick=advance;
+ dc.ontouchend=function(e){if(e&&e.preventDefault)e.preventDefault();advance()};
+ try{clearTimeout(state._dcTimer)}catch(e){}
+ state._dcTimer=setTimeout(advance,2400);
+}
+function currentDayNode(){for(var i=Math.min(state.pos,S.length-1);i>=0;i--){if(S[i].day)return S[i]}return S[0]}
+function setChar(key){
+ var c=CHARS[key]||CHARS[''];
+ if(key){$('charWrap').style.display='block';var img=$('charImg');if(img.getAttribute('src')!==c.img)img.src=c.img;img.alt=c.name+'の立ち絵';$('charPlate').textContent=c.name;$('charDesc').textContent=c.desc;$('dName').textContent=c.name;$('dName').style.background=c.color;
+  if(state.lastWho!==key){state.lastWho=key;var w=$('charWrap');w.classList.remove('enter');void w.offsetWidth;w.classList.add('enter')}}
+ else{$('charWrap').style.display='none';state.lastWho='';$('dName').textContent='　';$('dName').style.background='#64748b'}
+}
+function renderLine(n){
+ // stage: real background art + genre tint shade, place/time from nearest day node
+ var d=currentDayNode();var bg=d.bg||'normal';state.bgKey=bg;
+ var bgMap={love:'g-love',horror:'g-horror',mystery:'g-mystery',sf:'g-sf',fantasy:'g-fantasy',chaos:'g-chaos',normal:'g-normal',final:'g-final'};
+ var bgImg=$('stageBg');var src=BGIMG[bg]||BGIMG.normal;if(bgImg.getAttribute('src')!==src)bgImg.src=src;
+ $('stageShade').className='stage-shade '+(bgMap[bg]||'g-normal');
+ $('stagePlace').textContent=d.place||'';$('stageTime').textContent=d.time||'';
+ $('gameDay').textContent=d.day+' — '+d.genre;$('gameGenre').textContent='ジャンル：'+d.genre+'｜'+(d.place||'');
+ var who=n.who||'';var c=CHARS[who]||CHARS[''];
+ setChar(who);
+ if(n.fx==='glitch'){var st=$('stage');st.classList.remove('glitching');void st.offsetWidth;st.classList.add('glitching')}
+ state.fullText=n.text||'';state.log.push({who:who?c.name:'',text:state.fullText});if(state.log.length>200)state.log.shift();
+ typeText(state.fullText);
+ updateFlags();
+}
+function typeText(txt){
+ clearInterval(state.charTimer);var el=$('dText');el.textContent='';state.typing=true;var i=0;var spd=Math.max(5,settings.speed||25);
+ state.charTimer=setInterval(function(){i++;el.textContent=txt.slice(0,i);if(i>=txt.length){clearInterval(state.charTimer);state.typing=false;scheduleAuto()}},spd);
+}
+function scheduleAuto(){
+ var advance=function(){ // 選択後の返答行（_replyPending）も正しく送るため、直接nextではなく本文送り経由で進める
+  if(state._replyPending){try{onDialogueClick()}catch(e){}}
+  else next();
+ };
+ if(state.auto){state.autoTimer=setTimeout(advance,(settings.auto||2.2)*1000)}
+ else if(state.skip){state.autoTimer=setTimeout(advance,120)}
+}
+function onDialogueClick(){ensureAudio();beep(600);if(state.typing){clearInterval(state.charTimer);$('dText').textContent=state.fullText;state.typing=false;if(!state._replyPending)scheduleAuto();return}if(state._replyPending){state._replyPending=false;if(replyQueue.length){playReplyThenContinue();return}runNode();return}next()}
+function next(){if($('choices').classList.contains('show'))return;state.pos++;runNode()}
+function updateFlags(){var f=state.flags;$('fragBadge').textContent='欠片 '+state.frags+'/7';
+ $('flagsBar').innerHTML='<span class="flag">'+ICONS.eye+' 観測 '+f.obs+'</span><span class="flag" style="color:#db2777">'+ICONS.heart+' ユキ '+f.yuki+'</span><span class="flag">'+ICONS.note+' レン '+f.ren+'</span><span class="flag" style="color:#d97706">'+ICONS.paw+' ねこ '+f.neko+'</span><span class="flag" style="color:#7c3aed">'+ICONS.spark+' ミラ '+f.mira+'</span><span class="flag" style="color:#7c3aed">'+ICONS.swirl+' カオス '+f.chaos+'</span><span class="flag" style="color:#b45309">'+ICONS.key+' 真実 '+f.truth+'</span>';}
+function showChoices(opts){
+ var box=$('choices'),inner=$('choicesInner');inner.innerHTML='<div style="color:#fff;font-weight:900;text-align:center">どうする？</div>';
+ var btns=[];
+ opts.forEach(function(o){var b=document.createElement('button');b.className='choice-btn';b.textContent=o.t;b.onclick=function(){ensureAudio();beep(800);Object.keys(o.add||{}).forEach(function(k){state.flags[k]=(state.flags[k]||0)+o.add[k]});box.classList.remove('show');updateFlags();if(!state.kansho)toast('フラグが変化した');
+   // show reply as a line
+   var parts=(o.reply||'').split('／');state.pos++; // move past choice node
+   // inject reply lines temporarily: render first reply, queue rest via log + simple sequential using a mini queue
+   replyQueue=parts.slice();playReplyThenContinue();};inner.appendChild(b);btns.push(b)});
+ box.classList.add('show');
+ kanshoAutoChoice(btns,false);
+}
+function kanshoAutoChoice(btns,isFinal){
+ if(!state.kansho||!btns.length)return;
+ var pick;
+ if(isFinal){pick=KANSHO_FINAL[state.kansho.target]||0}
+ else{var route=KANSHO_ROUTES[state.kansho.target]||[];pick=route[state.kansho.choiceIdx]||0;state.kansho.choiceIdx++}
+ if(pick<0||pick>=btns.length)pick=0;
+ var note=document.createElement('div');note.style.cssText='color:#fff;font-size:12px;text-align:center;opacity:.85';note.textContent='鑑賞モード：'+state.kansho.target+' ルートで自動選択します';$('choicesInner').appendChild(note);
+ btns[pick].classList.add('auto-pick');
+ try{clearTimeout(state._choiceTimer)}catch(e){}
+ state._choiceTimer=setTimeout(function(){
+  if(!state.kansho)return;
+  if(!$('choices').classList.contains('show'))return;
+  try{btns[pick].click()}catch(e){}
+ },1100);
+}
+var replyQueue=[];
+function playReplyThenContinue(){
+ if(!replyQueue.length){runNode();return}
+ var txt=replyQueue.shift();var m=txt.match(/^(.+?)「(.*)」$/);var whoName=m?m[1]:'';var body=m?m[2]:txt;
+ var key='';Object.keys(CHARS).forEach(function(k){if(CHARS[k].name.indexOf(whoName)>=0||whoName.indexOf(CHARS[k].name)>=0)key=k});
+ if(!key&&whoName.indexOf('ソラ')>=0)key='sora';if(!key&&whoName.indexOf('ミラ')>=0)key='mira';if(!key&&whoName.indexOf('ユキ')>=0)key='yuki';if(!key&&whoName.indexOf('レン')>=0)key='ren';if(!key&&whoName.indexOf('ねこ')>=0)key='neko';
+ var origNext=next;
+ // render reply line manually
+ var c=CHARS[key]||CHARS[''];setChar(key);if(!key&&whoName)$('dName').textContent=whoName;
+ state.fullText=body;state.log.push({who:c.name||whoName,text:body});typeText(body);
+ // override next click handling via a flag: intercept by setting a one-time handler through state
+ state._replyPending=true;
+}
+// 本文送りの実体は onDialogueClick 本体に統合済み（v1.04）。バインドは末尾の bindUI() で addEventListener により行う
+function showFinalChoices(){
+ var box=$('choices'),inner=$('choicesInner');inner.innerHTML='<div style="color:#fff;font-weight:900;text-align:center;line-height:1.7">Day7 — 最終選択<br><span style="font-size:12px;opacity:.85">フラグによって結末が変わります</span></div>';
+ var opts=[
+  {t:'穏やかな日常で世界を固定する',end:'END1'},
+  {t:'恋愛の世界で、ユキと生きる',end:'END2'},
+  {t:'一人で13階段の先へ進む',end:'END3'},
+  {t:'集めた真実で、世界の矛盾を解く',end:'END4'},
+  {t:'カオスを受け入れ、全ジャンル共存にする',end:'END5'},
+  {t:'ミラと約束する ― 記憶を皆で繋ぐ世界へ',end:'AUTO'}
+ ];
+ var fbtns=[];
+ opts.forEach(function(o){var b=document.createElement('button');b.className='choice-btn';b.textContent=o.t;b.onclick=function(){box.classList.remove('show');decideEnding(o.end)};inner.appendChild(b);fbtns.push(b)});
+ box.classList.add('show');
+ kanshoAutoChoice(fbtns,true);
+}
+function decideEnding(sel){
+ var f=state.flags;var truth=(f.truth>=2&&f.neko>=2)||f.truth>=2;var chaosOk=(f.chaos>=2);var end=sel;
+ if(sel==='AUTO'){ if(truth&&chaosOk)end='END6'; else if(truth)end='END4'; else if(chaosOk)end='END5'; else end='END1'; }
+ if(sel==='END2'&&f.yuki<3)end='END1';
+ if(sel==='END3'&&f.obs>=5)end='END4'; // observed enough -> avoids bad, uncovers truth instead
+ if(sel==='END4'&&!truth)end='END1';
+ if(sel==='END5'&&f.chaos<1)end='END1';
+ showEnding(end);
+}
+function showEnding(id){
+ if(state.kansho){kanshoEnding(id);return} /* 鑑賞中は到達記録に残さない */
+ var e=ENDINGS.find(function(x){return x.id===id});var ends=lsArr('kaos_ends');if(ends.indexOf(id)<0){ends.push(id);lsSet('kaos_ends',ends)}
+ state.auto=false;state.skip=false;$('autoBtn').innerHTML=IC_PLAY+'オート';$('skipBtn').innerHTML=IC_FF+'スキップ';try{$('autoBtn').classList.remove('on');$('skipBtn').classList.remove('on')}catch(e){}
+ showScr('endings');
+ setTimeout(function(){toast(id+' 到達：'+e.title)},200);
+ // prepend a completion card in endings screen via modal
+ $('modalTitle').textContent=id+' — '+e.title;$('modalBody').innerHTML='<p><span class="badge '+e.cls+'">'+e.cat+'</span></p><p style="line-height:1.9">'+e.desc+'</p><p class="small">到達エンディング '+ends.length+' / 6　'+(id==='END6'?'全ての欠片と約束が繋がりました。ありがとうございました。':'別の選択で、まだ見ていない結末があります。')+'</p><div style="display:grid;gap:8px;margin-top:12px"><button class="btn primary" data-endact="title">タイトルへ戻る</button><button class="btn" data-endact="restart">もう一度はじめから</button></div>';$('modal').classList.add('show');var eb=$('modalBody').querySelectorAll('[data-endact]');for(var k=0;k<eb.length;k++){(function(btn){btn.onclick=function(){closeModal();if(btn.getAttribute('data-endact')==='restart')startGame(0);else showScr('title')}})(eb[k])}
+}
+// ===== KANSHO ENGINE =====
+function setKanshoUI(){
+ var on=!!state.kansho;
+ var gc=$('gameControls');if(gc)gc.style.display=on?'none':'';
+ var bar=$('kanshoBar');if(bar)bar.classList.toggle('show',on);
+ if(on){
+  var k=state.kansho;
+  var label='鑑賞モード中 ― '+k.target;
+  if(k.queue.length>1)label+='（'+(k.idx+1)+'/'+k.queue.length+'）';
+  else label+='「'+(KANSHO_TITLES[k.target]||'')+'」';
+  var lb=$('kanshoLabel');if(lb)lb.textContent=label;
+ }
+}
+function startKansho(targets){
+ if(!targets||!targets.length)return;
+ state.kansho={queue:targets.slice(),idx:0,target:targets[0],choiceIdx:0};
+ startKanshoCurrent();
+ toast('おまかせ鑑賞を開始します ― '+targets[0]);
+}
+function startKanshoCurrent(){
+ if(!state.kansho)return;
+ var k=state.kansho;k.target=k.queue[k.idx];k.choiceIdx=0;
+ try{closeModal()}catch(e){}
+ startGameCore(0);
+ // プリセット適用＋オート再生ON（速度は設定のオート間隔に従う）
+ var preset=KANSHO_PRESETS[k.target]||{};
+ state.flags={obs:preset.obs||0,yuki:preset.yuki||0,ren:preset.ren||0,neko:preset.neko||0,mira:preset.mira||0,chaos:preset.chaos||0,truth:preset.truth||0};
+ state.auto=true;state.skip=false;
+ try{$('autoBtn').innerHTML=IC_PAUSE+'オート中';$('autoBtn').classList.add('on');$('skipBtn').classList.remove('on')}catch(e){}
+ try{updateFlags()}catch(e){}
+ setKanshoUI();
+ // Dayカード表示中・タイピング中は既存の自動遷移／scheduleAutoが引き継ぐ。
+ // すでに本文が表示済みで止まっている場合に備えて保険で送る
+ try{clearTimeout(state.autoTimer)}catch(e){}
+ state.autoTimer=setTimeout(function(){if(state.kansho&&!state.typing&&!$('dayCard').classList.contains('show')&&!$('choices').classList.contains('show')){try{onDialogueClick()}catch(e){}}},(settings.auto||2.2)*1000+600);
+}
+function kanshoEnding(id){
+ var k=state.kansho;if(!k)return;
+ var e=ENDINGS.find(function(x){return x.id===id})||ENDINGS[0];
+ try{clearTimeout(state.autoTimer);clearTimeout(state._choiceTimer);clearInterval(state.charTimer)}catch(e){}
+ state.auto=false;state.skip=false;state.typing=false;
+ var isLast=k.idx>=k.queue.length-1;
+ $('modalTitle').textContent=id+' — '+e.title+'（鑑賞）';
+ $('modalBody').innerHTML='<p><span class="badge '+e.cls+'">'+e.cat+'</span> <span class="badge b-chaos">鑑賞モード</span></p><p style="line-height:1.9">'+e.desc+'</p><p class="small">'+(isLast?'鑑賞で再生したため、到達記録には入りません。まもなくタイトルへ戻ります。':'鑑賞で再生したため、到達記録には入りません。まもなく次のエンディング（'+k.queue[k.idx+1]+'）へ自動で進みます。')+'</p><div style="display:grid;gap:8px;margin-top:12px"><button class="btn" id="kanshoEndStop">鑑賞を終了してタイトルへ</button></div>';
+ $('modal').classList.add('show');
+ var sb=$('kanshoEndStop');if(sb)sb.onclick=function(){stopKansho(true)};
+ try{clearTimeout(state._kanshoTimer)}catch(e){}
+ state._kanshoTimer=setTimeout(function(){
+  try{closeModal()}catch(e){}
+  if(!state.kansho)return;
+  if(isLast){stopKansho(true)}
+  else{state.kansho.idx++;startKanshoCurrent()}
+ },4500);
+}
+function stopKansho(toTitle){
+ try{clearTimeout(state._kanshoTimer);clearTimeout(state._choiceTimer);clearTimeout(state.autoTimer);clearTimeout(state._dcTimer);clearInterval(state.charTimer)}catch(e){}
+ state.kansho=null;state._kanshoTimer=null;state.auto=false;state.skip=false;state.typing=false;state._replyPending=false;replyQueue=[];
+ try{$('autoBtn').innerHTML=IC_PLAY+'オート';$('autoBtn').classList.remove('on');$('skipBtn').innerHTML=IC_FF+'スキップ';$('skipBtn').classList.remove('on')}catch(e){}
+ try{closeModal()}catch(e){}
+ try{var ch=$('choices');if(ch)ch.classList.remove('show');var dc=$('dayCard');if(dc)dc.classList.remove('show')}catch(e){}
+ setKanshoUI();
+ if(toTitle){try{showScr('title')}catch(e){}}
+}
+// controls
+function toggleAuto(){state.auto=!state.auto;$('autoBtn').innerHTML=(state.auto?IC_PAUSE:IC_PLAY)+(state.auto?'オート中':'オート');$('autoBtn').classList.toggle('on',state.auto);if(state.auto&&!state.typing)scheduleAuto();if(!state.auto)clearTimeout(state.autoTimer);toast(state.auto?'オート再生 ON':'オート再生 OFF')}
+function toggleSkip(){state.skip=!state.skip;$('skipBtn').innerHTML=IC_FF+(state.skip?'スキップ中':'スキップ');$('skipBtn').classList.toggle('on',state.skip);if(state.skip&&!state.typing)scheduleAuto();toast(state.skip?'スキップ ON（選択肢で止まります）':'スキップ OFF')}
+// log / save load
+function openLog(){$('modalTitle').textContent='バックログ';$('modalBody').innerHTML=state.log.length?state.log.map(function(l){return '<div class="logitem"><b>'+(l.who||'')+'</b><br>'+l.text+'</div>'}).join(''):'<p class="small">まだログがありません</p>';$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+var slMode='save';
+function openSaveLoad(mode){slMode=mode;$('modalTitle').textContent=mode==='save'?'セーブ':'ロード';renderSlots();$('modal').classList.add('show')}
+function renderSlots(){var saves=lsArr('kaos_saves');var html='';for(var i=0;i<6;i++){var s=saves[i];html+='<div class="slot"><b>スロット '+(i+1)+'</b> '+(s?'<span class="tiny">'+s.date+'</span><div class="small" style="margin:6px 0">'+s.preview+'</div>':'<div class="small">空き</div>')+'<button class="btn" data-slot="'+i+'">'+(slMode==='save'?'ここにセーブ':'ここからロード')+'</button></div>'}$('modalBody').innerHTML=html||'';var bs=$('modalBody').querySelectorAll('[data-slot]');for(var j=0;j<bs.length;j++){(function(btn){btn.onclick=function(){slotAction(parseInt(btn.getAttribute('data-slot'),10))}})(bs[j])}}
+function slotAction(i){var saves=lsArr('kaos_saves');while(saves.length<6)saves.push(null);
+ if(slMode==='save'){var cur=S[Math.min(state.pos,S.length-1)];var preview=(state.fullText||'物語の途中').slice(0,60);saves[i]={pos:state.pos,flags:JSON.parse(JSON.stringify(state.flags)),frags:state.frags,log:state.log.slice(-40),date:new Date().toLocaleString('ja-JP'),preview:preview,ts:Date.now()};lsSet('kaos_saves',saves);toast('スロット'+(i+1)+'にセーブしました');renderSlots()}
+ else{var s=saves[i];if(!s){toast('空きスロットです');return}loadSlotData(s);closeModal();showScr('game');try{runNode()}catch(e){try{fallbackFirstLine()}catch(e2){}}toast('ロードしました')}}
+function loadSlotData(s){state.pos=s.pos;state.flags=s.flags;state.frags=s.frags;state.log=s.log||[]}
+// sub renders
+function renderChars(){$('charGrid').innerHTML=Object.keys(CHARS).filter(function(k){return k}).map(function(k){var c=CHARS[k];return '<div class="card char-card"><div class="portrait p-'+k+'"><img src="'+c.img+'" alt="'+c.name+'の立ち絵"></div><h3>'+c.name+'</h3><div class="tiny" style="font-weight:800;margin-bottom:6px">'+c.desc+'</div><p class="small" style="text-align:left">'+c.detail+'</p></div>'}).join('')}
+function renderEndings(){var ends=lsArr('kaos_ends');$('endingList').innerHTML=ENDINGS.map(function(e){var got=ends.indexOf(e.id)>=0;return '<div class="card '+(got?'':'locked')+'" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+e.id+'</b><span class="badge '+e.cls+'">'+e.cat+'</span></div><h3 style="margin-top:8px">'+(got?e.title:'？？？')+'</h3><p class="small">'+(got?e.desc:'未到達 — 条件：'+e.cond)+'</p></div>'}).join('')+'<p class="small">到達 '+ends.length+' / 6</p>'}
+function renderGallery(){var g=lsArr('kaos_gal');$('galleryList').innerHTML='<div class="gal-grid">'+GALLERY.map(function(s){var got=g.indexOf(s.id)>=0;return '<div class="card"><div class="'+(got?'':'gal-lock')+'"><img class="gal-img" src="'+s.img+'" alt="'+(got?s.title+'のシーンイラスト':'未解放のシーン')+'">'+(got?'':ICONS.lock)+'</div><b style="font-size:12.5px">'+s.day+' — '+(got?s.title:'？？？')+'</b><div class="tiny">'+s.genre+'</div><p class="small">'+(got?s.desc:'そのDayに到達すると解放されます')+'</p></div>'}).join('')+'</div>'}
+function renderZukan(){var maxDay=0;var g=lsArr('kaos_gal');maxDay=g.length; /* rough progression by gallery count */ $('zukanList').innerHTML=ZUKAN.map(function(z){var got=maxDay>z.unlock||z.unlock===0;return '<div class="card '+(got?'':'locked')+'" style="margin-bottom:10px"><h3>'+(got?z.title:'？？？')+'</h3><p class="small">'+(got?z.desc:'物語を進めると段階的に解放されます')+'</p></div>'}).join('')}
+function renderChart(){var days=[['Prologue','日常','落雷とミラとの出会い'],['Day1','恋愛','ユキの手紙／欠片1'],['Day2','ホラー','13階段／欠片2'],['Day3','推理','密室と準備金／欠片3・真実'],['Day4','SF','時計の心臓／欠片4'],['Day5','ファンタジー','ねこの鍵／欠片5・真実'],['Day6','崩壊','全部同時発生／欠片6'],['Day7','最終選択','欠片7＋最終選択 → END1-6']];$('chartList').innerHTML=days.map(function(d,i){return '<div class="chart-row"><div class="chart-node"><b>'+d[0]+'</b><br><span class="badge '+(d[1]==='恋愛'?'b-love':d[1]==='ホラー'?'b-horror':d[1]==='推理'?'b-myst':d[1]==='SF'?'b-sf':d[1]==='ファンタジー'?'b-fantasy':d[1]==='崩壊'?'b-chaos':'b-normal')+'">'+d[1]+'</span><br>'+d[2]+'</div></div>'+(i<days.length-1?'<div style="text-align:center;color:var(--ink2)">↓</div>':'')}).join('')}
+// settings
+var resetArmed=false,resetTimer=null;
+function resetRecords(b){if(!resetArmed){resetArmed=true;b.textContent='本当に消しますか？（もう一度タップで実行）';resetTimer=setTimeout(function(){resetArmed=false;b.textContent='記録をリセット'},3200);return}clearTimeout(resetTimer);resetArmed=false;b.textContent='記録をリセット';try{localStorage.removeItem('kaos_saves');localStorage.removeItem('kaos_ends');localStorage.removeItem('kaos_gal')}catch(e){}toast('記録をリセットしました');refreshTitle()}
+function loadSettingsUI(){$('setSpeed').value=settings.speed;$('setBgm').value=settings.bgm;$('setSe').value=settings.se;$('setAuto').value=settings.auto;$('spdVal').textContent='（'+settings.speed+'ms）'}
+function saveSettings(){settings.speed=+$('setSpeed').value;settings.bgm=+$('setBgm').value;settings.se=+$('setSe').value;settings.auto=+$('setAuto').value;lsSet('kaos_settings',settings);toast('設定を保存しました');loadSettingsUI()}
+// ===== EVENT BINDING (v1.04 根本修理) =====
+// 実機では inline の onclick 属性が発火しない環境がある（デバッグボタン等の
+// プロパティ代入だけが反応していた症状と一致）。そのため全ての操作を
+// JS側のイベント委譲＋直接バインドで登録し、属性には一切依存しない。
+// 初期化も機能ごとに try/catch で分離し、1つの失敗が全体を止めないようにする。
+function bindUI(){
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==document){if(t.getAttribute&&(t.getAttribute('data-act')||t.getAttribute('data-scr')||t.getAttribute('data-kend')||t.getAttribute('data-kall')))break;t=t.parentNode}
+  if(!t||t===document||!t.getAttribute)return;
+  var scr=t.getAttribute('data-scr'),act=t.getAttribute('data-act');
+  var kend=t.getAttribute('data-kend'),kall=t.getAttribute('data-kall');
+  try{
+   if(kend){startKansho([kend]);return}
+   if(kall){startKansho(['END1','END2','END3','END4','END5','END6']);return}
+   if(scr){if(state.kansho)stopKansho(false);showScr(scr);return}
+   if(act==='start')startGame(0);
+   else if(act==='continue')continueGame();
+   else if(act==='back')showScr(prevScr||'title');
+   else if(act==='close-modal')closeModal();
+   else if(act==='log')openLog();
+   else if(act==='auto')toggleAuto();
+   else if(act==='skip')toggleSkip();
+   else if(act==='save')openSaveLoad('save');
+   else if(act==='load')openSaveLoad('load');
+   else if(act==='restart')restartChapter();
+   else if(act==='kansho-stop')stopKansho(true);
+   else if(act==='save-settings')saveSettings();
+   else if(act==='toggle-bgm')toggleBgm();
+  }catch(err){}
+ });
+ var dlg=$('dialogue');if(dlg)dlg.addEventListener('click',function(){try{onDialogueClick()}catch(e){}});
+ // PC向け: Space / Enter でも本文送り（ボタン等にフォーカスがある時と、選択肢・モーダル・Dayカード表示中は除く）
+ document.addEventListener('keydown',function(e){
+  if(e.key!==' '&&e.key!=='Enter')return;
+  var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
+  var g=$('scr-game');if(!g||!g.classList.contains('active'))return;
+  if($('choices').classList.contains('show')||$('modal').classList.contains('show')||$('dayCard').classList.contains('show'))return;
+  e.preventDefault();try{onDialogueClick()}catch(err){}
+ });
+ var rb=$('resetBtn');if(rb)rb.addEventListener('click',function(){try{resetRecords(rb)}catch(e){}});
+}
+try{$('setSpeed')&&$('setSpeed').addEventListener('input',function(e){$('spdVal').textContent='（'+e.target.value+'ms）'})}catch(e){}
+try{refreshTitle()}catch(e){}
+try{updateFlags()}catch(e){}
+try{bindUI()}catch(e){}
+</script>
+</body>
+</html>
