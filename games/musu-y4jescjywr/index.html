@@ -397,6 +397,26 @@ header .spd-row{margin-top:0; margin-left:14px}
     </div>
     <button id="installBtn" class="menu-btn install-btn" style="display:none">📱 アプリとして追加（ホーム画面／インストール）</button>
     <div id="iosInstallTip" style="display:none">iPhoneでは、ブラウザの<strong>共有ボタン</strong>（四角に↑のマーク）→<strong>「ホーム画面に追加」</strong>を押すと、アプリのようにホーム画面から遊べます。<br><button id="iosTipClose" type="button">閉じる</button></div>
+    <script>
+(function(){
+  var btn=document.getElementById('installBtn'); if(!btn)return;
+  var tip=document.getElementById('iosInstallTip');
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+  if(standalone)return;
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault(); deferred=e; btn.style.display='';});
+  window.addEventListener('appinstalled',function(){btn.style.display='none'; if(tip)tip.style.display='none';});
+  var ua=window.navigator.userAgent||'';
+  var isIOS=/iphone|ipad|ipod/i.test(ua);
+  if(isIOS){btn.style.display='';}
+  btn.addEventListener('click',function(){
+    if(deferred){deferred.prompt(); if(deferred.userChoice)deferred.userChoice.then(function(){deferred=null; btn.style.display='none';}); return;}
+    if(isIOS&&tip){tip.style.display=(tip.style.display==='none')?'':'none';}
+  });
+  var close=document.getElementById('iosTipClose');
+  if(close&&tip)close.addEventListener('click',function(){tip.style.display='none';});
+})();
+</script>
     <p style="font-size:12px;color:#8fa3d9">※再生中の音声は、画面のクリック／タップで飛ばせます</p>
     <p class="title-note">※ 本作はフィクションの学習ゲームです。登場するAI「MUSU」は架空の存在で、実在の製品・サービスとは関係ありません。</p>
   </div>
@@ -2029,26 +2049,6 @@ document.getElementById('sideMUSU').onclick=()=>{ if(started) switchView('muse')
 document.getElementById('sideMail').onclick=()=>{ if(started) switchView('mail'); };
 document.getElementById('sideBoss').onclick=()=>{ if(started) switchView('boss'); };
 setMeters();
-</script>
-<script>
-(function(){
-  var btn=document.getElementById('installBtn'); if(!btn)return;
-  var tip=document.getElementById('iosInstallTip');
-  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
-  if(standalone)return;
-  var deferred=null;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault(); deferred=e; btn.style.display='';});
-  window.addEventListener('appinstalled',function(){btn.style.display='none'; if(tip)tip.style.display='none';});
-  var ua=window.navigator.userAgent||'';
-  var isIOS=/iphone|ipad|ipod/i.test(ua);
-  if(isIOS){btn.style.display='';}
-  btn.addEventListener('click',function(){
-    if(deferred){deferred.prompt(); if(deferred.userChoice)deferred.userChoice.then(function(){deferred=null; btn.style.display='none';}); return;}
-    if(isIOS&&tip){tip.style.display=(tip.style.display==='none')?'':'none';}
-  });
-  var close=document.getElementById('iosTipClose');
-  if(close&&tip)close.addEventListener('click',function(){tip.style.display='none';});
-})();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});}</script>
 </body>
