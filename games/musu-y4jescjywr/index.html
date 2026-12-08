@@ -2190,7 +2190,9 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){
     setTimeout(function(){
       try {
-        document.getElementById('title').style.display = 'none';
+        document.getElementById('title').classList.add('gone');
+        document.getElementById('app').classList.add('on');
+        switchView('muse');
         chI = CHAPTERS.length - 1;
         trust = trusts[m[1]];
         kataTotal = 47;
