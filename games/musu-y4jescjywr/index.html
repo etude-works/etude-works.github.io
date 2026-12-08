@@ -2020,6 +2020,6 @@ document.getElementById('sideMail').onclick=()=>{ if(started) switchView('mail')
 document.getElementById('sideBoss').onclick=()=>{ if(started) switchView('boss'); };
 setMeters();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});}</script>
 </body>
 </html>
