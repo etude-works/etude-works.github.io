@@ -71,13 +71,13 @@
   .video-embed iframe{display:block;width:100%;height:100%;border:0;border-radius:8px}
   @media(max-width:560px){.video-media{height:280px;gap:8px}.video-embed{flex-basis:158px;width:158px;height:280px}}
 
-  .sticky-head{position:sticky;top:0;z-index:60;background:var(--bg);box-shadow:0 4px 14px rgba(20,60,110,.12)}
+  .tabbar-outer{position:sticky;top:0;z-index:60;background:var(--bg);box-shadow:0 4px 14px rgba(20,60,110,.12);padding:10px 0}
   .logo-banner{background:linear-gradient(135deg,#0a1024,#1c2b4a);padding:12px 10px 10px;text-align:center}
   .logo-banner img{width:min(320px,72vw);display:block;margin:0 auto}
-  @media(max-width:560px){.logo-banner img{width:min(250px,72vw)}}
+  @media(max-width:560px){.logo-banner img{width:min(200px,72vw)}}
   .head-wrap{padding-top:6px;padding-bottom:10px}
   .shop-name{text-align:center;margin:6px 0 2px;color:#17395e}
-  .tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:0}
   .tabbar button{flex:1;min-width:96px;padding:10px 6px;background:#ffffff;border:1px solid var(--accent);color:var(--text);font:inherit;font-size:.95em;font-weight:700;letter-spacing:.12em;cursor:pointer;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
   .tabbar button[aria-selected="true"]{background:var(--accent);color:#ffffff}
   .tabpanel{margin-top:18px}
@@ -110,6 +110,9 @@
     <h1 style="display:none">etude</h1>
     <div class="shop-name"><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px">- </span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px;letter-spacing:.22em">etude AI </span><span style="font-family:'Zen Old Mincho',serif;font-weight:900;font-size:17px;letter-spacing:.3em">工房</span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px"> -</span></div>
   </header>
+</div>
+</div>
+<div class="tabbar-outer"><div class="wrap">
   <nav class="tabbar" role="tablist" aria-label="セクション切り替え">
     <button role="tab" id="tab-game" aria-controls="panel-game" aria-selected="true" onclick="showTab('game')">GAME</button>
     <button role="tab" id="tab-video" aria-controls="panel-video" aria-selected="false" onclick="showTab('video')">VIDEO</button>
@@ -118,8 +121,7 @@
     <button role="tab" id="tab-note" aria-controls="panel-note" aria-selected="false" onclick="showTab('note')">NOTE</button>
     <button role="tab" id="tab-request" aria-controls="panel-request" aria-selected="false" onclick="showTab('request')">REQUEST</button>
   </nav>
-</div>
-</div>
+</div></div>
 <div class="wrap" style="padding-top:2px">
 
   <section class="tabpanel" id="panel-game" role="tabpanel" aria-labelledby="tab-game">
@@ -213,7 +215,7 @@ function showTab(name){
     if(tab){tab.setAttribute('aria-selected', n===name ? 'true' : 'false');}
   });
   try{history.replaceState(null,'','#'+name);}catch(e){}
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo(0,0);
 }
 (function(){
   var h=(location.hash||'').replace('#','');
