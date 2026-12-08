@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>カオスの予感 立ち絵一覧（開発者用）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: linear-gradient(180deg, #ffffff 0%, #e8f6ff 100%);
+    color: #23405a;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+  header { max-width: 1100px; margin: 0 auto 8px; text-align: center; }
+  h1 { font-size: 1.6rem; letter-spacing: .04em; }
+  .sub { color: #5b7a94; font-size: .9rem; margin-top: 6px; }
+  main { max-width: 1100px; margin: 0 auto; }
+  section { margin-top: 32px; }
+  h2 {
+    font-size: 1.2rem;
+    border-left: 6px solid #4aa3df;
+    padding-left: 10px;
+    margin-bottom: 14px;
+  }
+  h2 .count { color: #5b7a94; font-size: .85rem; font-weight: normal; margin-left: 6px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+  }
+  figure {
+    background: #fff;
+    border: 1px solid #cfe6f5;
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 2px 8px rgba(60, 120, 170, .08);
+    text-align: center;
+  }
+  figure img {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+  }
+  figcaption { margin-top: 8px; font-size: .85rem; font-weight: 600; }
+  figcaption .variant { display: block; font-weight: normal; color: #5b7a94; font-size: .78rem; margin-top: 2px; }
+  footer { max-width: 1100px; margin: 40px auto 0; text-align: center; color: #8aa5ba; font-size: .8rem; }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    figure img { height: 200px; }
+    h1 { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>カオスの予感 立ち絵一覧（開発者用）</h1>
+  <p class="sub">全12枚 ／ ジャンルが変わると姿も書き換わる仕様のバリエーション含む</p>
+</header>
+<main>
+
+  <section>
+    <h2>朝日ソラ<span class="count">1枚</span></h2>
+    <div class="grid">
+      <figure><img src="sora.webp" alt="朝日ソラ 通常"><figcaption>朝日ソラ<span class="variant">通常</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>ミラ<span class="count">1枚</span></h2>
+    <div class="grid">
+      <figure><img src="mira.webp" alt="ミラ 通常"><figcaption>ミラ<span class="variant">通常</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>白鳥ユキ<span class="count">6枚</span></h2>
+    <div class="grid">
+      <figure><img src="yuki.webp" alt="白鳥ユキ 通常"><figcaption>白鳥ユキ<span class="variant">通常</span></figcaption></figure>
+      <figure><img src="yuki-d2.webp" alt="白鳥ユキ Day2 巫女"><figcaption>白鳥ユキ<span class="variant">Day2 巫女</span></figcaption></figure>
+      <figure><img src="yuki-d3.webp" alt="白鳥ユキ Day3 探偵助手"><figcaption>白鳥ユキ<span class="variant">Day3 探偵助手</span></figcaption></figure>
+      <figure><img src="yuki-d4.webp" alt="白鳥ユキ Day4 アンドロイド"><figcaption>白鳥ユキ<span class="variant">Day4 アンドロイド</span></figcaption></figure>
+      <figure><img src="yuki-d5.webp" alt="白鳥ユキ Day5 聖女"><figcaption>白鳥ユキ<span class="variant">Day5 聖女</span></figcaption></figure>
+      <figure><img src="yuki-d6.webp" alt="白鳥ユキ Day6 グリッチ"><figcaption>白鳥ユキ<span class="variant">Day6 グリッチ</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>黒崎レン<span class="count">3枚</span></h2>
+    <div class="grid">
+      <figure><img src="ren.webp" alt="黒崎レン 通常"><figcaption>黒崎レン<span class="variant">通常</span></figcaption></figure>
+      <figure><img src="ren-d3.webp" alt="黒崎レン Day3 探偵"><figcaption>黒崎レン<span class="variant">Day3 探偵</span></figcaption></figure>
+      <figure><img src="ren-d5.webp" alt="黒崎レン Day5 騎士"><figcaption>黒崎レン<span class="variant">Day5 騎士</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>猫屋敷ねこ<span class="count">1枚</span></h2>
+    <div class="grid">
+      <figure><img src="neko.webp" alt="猫屋敷ねこ 通常"><figcaption>猫屋敷ねこ<span class="variant">通常</span></figcaption></figure>
+    </div>
+  </section>
+
+</main>
+<footer>『AIに何もかも考えさせたノベルゲーム ～カオスの予感～』開発者用資料</footer>
+</body>
+</html>
