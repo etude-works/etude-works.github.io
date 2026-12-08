@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>etude | ゲームと動画の制作</title>
+<title>etude工房 | AI制作</title>
 <style>
   :root{--bg:#f2f7ff;--panel:#ffffff;--line:#c9dcf5;--text:#16324f;--sub:#5b7a99;--accent:#0097c4}
   *{box-sizing:border-box}
@@ -64,6 +64,16 @@
   .soon-badge{display:inline-block;background:#ffb52e;color:#5c4300;font-size:.72em;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
   .series-shot{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;margin-bottom:12px;cursor:pointer}
   .series-name{font-size:.85em;color:#0097c4;font-weight:700;margin-bottom:2px}
+
+  .video-card{padding:12px 14px}
+  .video-card h3{font-size:.93em;margin-bottom:8px}
+  .video-card p{font-size:.84em;line-height:1.55;margin-top:10px}
+  .video-card .btn{padding:9px;margin-top:10px;font-size:.9em}
+  .video-media{display:flex;gap:12px;height:200px}
+  .card img.video-banner{flex:1 1 auto;min-width:0;width:auto;height:100%;object-fit:cover;border-radius:8px;margin-bottom:0}
+  .video-embed{flex:0 0 113px;width:113px;height:200px}
+  .video-embed iframe{display:block;width:100%;height:100%;border:0;border-radius:8px}
+  @media(max-width:560px){.video-media{height:170px;gap:8px}.video-embed{flex-basis:96px;width:96px;height:170px}}
   #lb{position:fixed;inset:0;background:rgba(10,15,25,.88);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
   #lb img{max-width:96%;max-height:92%;border-radius:10px}
 
@@ -114,8 +124,8 @@
   <section>
     <h2>VIDEO</h2>
     <div class="cards">
-      <div class="card" style="grid-column:1/-1"><div style="display:flex;gap:18px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h3>ずんめた雑学</h3><img src="zunmeta-banner-crop.jpg?v=20261207a" alt="ずんめた雑学 バナー"><p>ずんだもんと四国めたんの雑学ショート。<br>毎日3本投稿（7時ごろ・12時ごろ・19時ごろ）</p><a class="btn" href="https://www.youtube.com/@ずんめた雑学ch">チャンネルを見る</a></div><div style="flex:1;min-width:200px"><iframe src="https://www.youtube.com/embed/JA-fhAGWZRI" title="ずんめた雑学 ショート動画" style="display:block;margin:10px auto 0;height:340px;aspect-ratio:9/16;max-width:100%;border:0;border-radius:10px" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div></div>
-      <div class="card" style="grid-column:1/-1"><div style="display:flex;gap:18px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h3>ずんめたニュース</h3><img src="zunmeta-news-banner-crop.jpg?v=20261207a" alt="ずんめたニュース バナー"><p>ずんだもんと四国めたんがお届けする「笑える明るいニュース」。<br>毎朝7時公開。大事なニュースは噛み砕いて分かりやすく解説します。</p><a class="btn" href="https://www.youtube.com/@ずんめたニュース">チャンネルを見る</a></div><div style="flex:1;min-width:200px"><iframe src="https://www.youtube.com/embed/ILRhiIdBITg" title="ずんめたニュース ショート動画" style="display:block;margin:10px auto 0;height:340px;aspect-ratio:9/16;max-width:100%;border:0;border-radius:10px" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div></div>
+      <div class="card video-card" style="grid-column:1/-1"><h3>ずんめた雑学</h3><div class="video-media"><img class="video-banner" src="zunmeta-banner-crop.jpg?v=20261207a" alt="ずんめた雑学 バナー"><div class="video-embed"><iframe src="https://www.youtube.com/embed/JA-fhAGWZRI" title="ずんめた雑学 ショート動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div><p>ずんだもんと四国めたんの雑学ショート。<br>毎日3本投稿（7時ごろ・12時ごろ・19時ごろ）</p><a class="btn" href="https://www.youtube.com/@ずんめた雑学ch">チャンネルを見る</a></div>
+      <div class="card video-card" style="grid-column:1/-1"><h3>ずんめたニュース</h3><div class="video-media"><img class="video-banner" src="zunmeta-news-banner-crop.jpg?v=20261207a" alt="ずんめたニュース バナー"><div class="video-embed"><iframe src="https://www.youtube.com/embed/ILRhiIdBITg" title="ずんめたニュース ショート動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div><p>ずんだもんと四国めたんがお届けする「笑える明るいニュース」。<br>毎朝7時公開。大事なニュースは噛み砕いて分かりやすく解説します。</p><a class="btn" href="https://www.youtube.com/@ずんめたニュース">チャンネルを見る</a></div>
     
       </div>
   </section>
