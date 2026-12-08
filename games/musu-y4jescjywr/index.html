@@ -216,6 +216,7 @@ section.chat{flex:1; display:flex; flex-direction:column; min-width:0; backgroun
 .mock-manga{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mp{position:relative;border:2px solid #31407a;border-radius:8px;min-height:104px;background:#fdfdff;overflow:hidden;padding:7px}
 .mp-face{position:absolute;right:8px;bottom:6px;width:38px;height:38px;border-radius:50%;background:#ffe3c2;border:1.5px solid #d9a05a}
+.mp-face svg{width:100%;height:100%;display:block}
 .mp-bub{position:relative;display:inline-block;background:#fff;border:1.5px solid #31407a;border-radius:10px;padding:4px 8px;font-size:12.5px;max-width:72%;z-index:1}
 .mp-bub.over{position:absolute;right:2px;bottom:14px;max-width:88%;background:#fff3f3;border-color:#b3261e;z-index:2}
 .mp-num{position:absolute;left:6px;bottom:4px;font-size:11px;font-weight:800;color:#8fa0c8}
@@ -1724,7 +1725,7 @@ function artBody(a, g){
     return h+'</table>';
   }
   if(a.type==='manga'){
-    return '<div class="mock-manga">'+L.map((x,i)=>'<div class="mp"><div class="mp-face"></div><div class="mp-bub'+(flawed?' over':'')+'">'+escA(x)+'</div><div class="mp-num">'+(i+1)+'</div></div>').join('')+'</div>';
+    return '<div class="mock-manga">'+L.map((x,i)=>'<div class="mp"><div class="mp-face"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="13" cy="16" r="2.4" fill="#6b4a1f"/><circle cx="25" cy="16" r="2.4" fill="#6b4a1f"/><path d="M13.5 23.5 Q19 28.5 24.5 23.5" stroke="#6b4a1f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div><div class="mp-bub'+(flawed?' over':'')+'">'+escA(x)+'</div><div class="mp-num">'+(i+1)+'</div></div>').join('')+'</div>';
   }
   if(a.type==='short'){
     return '<div class="mock-short"><div class="ms-col"><div class="ms-frame"><div class="ms-play">▶</div><div class="ms-cap">'+escA(L[0]||'')+'</div></div><div class="ms-ctrl"><span>⏸</span><div class="ms-prog"><i></i></div><span>0:12 / 0:58</span></div></div><div class="ms-side">'+L.slice(1).map(x=>'<p>'+escA(x)+'</p>').join('')+'</div></div>';
