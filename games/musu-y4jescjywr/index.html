@@ -336,6 +336,23 @@ header .spd-row{margin-top:0; margin-left:14px}
 .title-chips{justify-content:flex-start}
 @media (max-width:820px){ .title-visual{opacity:.26} .title-inner{margin:0 auto; text-align:center} .title-menu{align-items:center} .title-chips{justify-content:center} }
 </style>
+
+<style>
+/* v2.14 mobile header fix */
+@media (max-width:760px){
+  header{height:auto; flex:0 0 auto; flex-wrap:wrap; gap:8px; padding:8px 10px}
+  .logo{font-size:18px}
+  .logo small{display:none}
+  .meters{flex-wrap:wrap; gap:6px; margin-left:0; align-items:center}
+  .meter{padding:5px 10px; font-size:12px}
+  .bgmctl input[type=range]{width:52px}
+  .spd-btn{padding:5px 11px; font-size:12px}
+  #chatHead{flex-wrap:wrap; gap:4px 10px; padding:10px 14px}
+  .ch-name{white-space:nowrap}
+  .ch-sub{flex:1 1 auto}
+  html,body{overflow-x:hidden}
+}
+</style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#131b2e">
 <meta name="mobile-web-app-capable" content="yes">
