@@ -65,15 +65,32 @@
   .series-shot{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;margin-bottom:12px;cursor:pointer}
   .series-name{font-size:.85em;color:#0097c4;font-weight:700;margin-bottom:2px}
 
-  .video-card{padding:12px 14px}
-  .video-card h3{font-size:.93em;margin-bottom:8px}
-  .video-card p{font-size:.84em;line-height:1.55;margin-top:10px}
-  .video-card .btn{padding:9px;margin-top:10px;font-size:.9em}
-  .video-media{display:flex;gap:12px;height:200px}
+  .video-media{display:flex;gap:12px;height:340px}
   .card img.video-banner{flex:1 1 auto;min-width:0;width:auto;height:100%;object-fit:cover;border-radius:8px;margin-bottom:0}
-  .video-embed{flex:0 0 113px;width:113px;height:200px}
+  .video-embed{flex:0 0 191px;width:191px;height:340px}
   .video-embed iframe{display:block;width:100%;height:100%;border:0;border-radius:8px}
-  @media(max-width:560px){.video-media{height:170px;gap:8px}.video-embed{flex-basis:96px;width:96px;height:170px}}
+  @media(max-width:560px){.video-media{height:280px;gap:8px}.video-embed{flex-basis:158px;width:158px;height:280px}}
+
+  .sticky-head{position:sticky;top:0;z-index:60;background:var(--bg);box-shadow:0 4px 14px rgba(20,60,110,.12)}
+  .logo-banner{background:linear-gradient(135deg,#0a1024,#1c2b4a);padding:12px 10px 10px;text-align:center}
+  .logo-banner img{width:min(320px,72vw);display:block;margin:0 auto}
+  @media(max-width:560px){.logo-banner img{width:min(250px,72vw)}}
+  .head-wrap{padding-top:6px;padding-bottom:10px}
+  .shop-name{text-align:center;margin:6px 0 2px;color:#17395e}
+  .tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .tabbar button{flex:1;min-width:96px;padding:10px 6px;background:#ffffff;border:1px solid var(--accent);color:var(--text);font:inherit;font-size:.95em;font-weight:700;letter-spacing:.12em;cursor:pointer;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+  .tabbar button[aria-selected="true"]{background:var(--accent);color:#ffffff}
+  .tabpanel{margin-top:18px}
+  .section-head{font-size:1.05em;letter-spacing:.18em;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:8px;margin:0 0 14px;text-align:left;font-weight:700}
+  .cards .section-head{grid-column:1/-1;margin-top:18px}
+  .cards .section-head:first-child{margin-top:0}
+  .manga-samples{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .manga-samples img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:8px;margin-bottom:0}
+  .manga-samples img:first-child{grid-column:1/-1;aspect-ratio:1080/640}
+  .manga-samples img:not(:first-child){aspect-ratio:1080/756}
+  @media(max-width:560px){.manga-samples{grid-template-columns:1fr}}
+  .note-card{padding:26px 28px}
+  .note-card h3{font-size:1.28em}
   #lb{position:fixed;inset:0;background:rgba(10,15,25,.88);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
   #lb img{max-width:96%;max-height:92%;border-radius:10px}
 
@@ -86,33 +103,36 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
-<div style="background:linear-gradient(135deg,#0a1024,#1c2b4a);padding:26px 10px 22px;text-align:center;margin:0 0 6px"><img src="logo-etude-alpha.png?v=20261205a" alt="etude ロゴ" style="width:min(430px,88vw);display:block;margin:0 auto"></div>
-<div class="wrap">
+<div class="sticky-head">
+<div class="logo-banner"><img src="logo-etude-alpha.png?v=20261205a" alt="etude ロゴ"></div>
+<div class="wrap head-wrap">
   <header>
     <h1 style="display:none">etude</h1>
-    <div style="text-align:center;margin:12px 0 2px;color:#17395e"><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:22px">- </span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:22px;letter-spacing:.22em">etude AI </span><span style="font-family:'Zen Old Mincho',serif;font-weight:900;font-size:21px;letter-spacing:.3em">工房</span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:22px"> -</span></div>
-    <p class="tag">ご訪問ありがとうございます。AIを使ったお仕事をうけたまわります。<br>AIで制作した作品をこちらで紹介しています。</p>
-    <p style="display:block;max-width:640px;margin:14px auto 0;background:#e3f2fb;border:1.5px solid #0097c4;color:#0b5f7c;border-radius:999px;padding:9px 18px;font-weight:700;font-size:.95em">このサイト自体も含め、ここにある作品はすべてAIで制作したものです</p>
+    <div class="shop-name"><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px">- </span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px;letter-spacing:.22em">etude AI </span><span style="font-family:'Zen Old Mincho',serif;font-weight:900;font-size:17px;letter-spacing:.3em">工房</span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px"> -</span></div>
   </header>
-  <div style="border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))">
-    <div class="ctarow" style="display:flex;gap:10px;padding:12px 14px;background:#eaf3ff;flex-wrap:wrap">
-      <a class="btn main" style="flex:1;margin-top:0;min-width:140px" href="#works">▶ 作品を見る</a>
-      <a class="btn" style="flex:1;margin-top:0;min-width:140px" href="#request">▶ 仕事の依頼はこちら</a>
-    </div>
-  </div>
+  <nav class="tabbar" role="tablist" aria-label="セクション切り替え">
+    <button role="tab" id="tab-game" aria-controls="panel-game" aria-selected="true" onclick="showTab('game')">GAME</button>
+    <button role="tab" id="tab-video" aria-controls="panel-video" aria-selected="false" onclick="showTab('video')">VIDEO</button>
+    <button role="tab" id="tab-manga" aria-controls="panel-manga" aria-selected="false" onclick="showTab('manga')">MANGA</button>
+    <button role="tab" id="tab-material" aria-controls="panel-material" aria-selected="false" onclick="showTab('material')">MATERIAL</button>
+    <button role="tab" id="tab-note" aria-controls="panel-note" aria-selected="false" onclick="showTab('note')">NOTE</button>
+    <button role="tab" id="tab-request" aria-controls="panel-request" aria-selected="false" onclick="showTab('request')">REQUEST</button>
+  </nav>
+</div>
+</div>
+<div class="wrap" style="padding-top:2px">
 
-  <section>
-    <h2 id="works">GAME</h2>
+  <section class="tabpanel" id="panel-game" role="tabpanel" aria-labelledby="tab-game">
     <div class="cards">
-      <h3 class="group-head"><span>―</span> オリジナル <span>―</span></h3>
+      <h3 class="section-head">オリジナル</h3>
       <div class="card yui-wide yui-small"><div class="yui-flex"><div style="flex:1"><h3>由比の島 ー YUI NO SHIMA -</h3><p>恋愛×ホラーのビジュアルノベル。制作中。</p><p>観光で訪れた小さな島。主人公・西園寺海は、留学生のアナスタシアとアリス、島の住人たちと出会い、穏やかな日々を送るはずだった。けれど島では奇妙な出来事が起こり始め、人々が姿を消していく——。</p><p>恋愛とホラーが交わるビジュアルノベル。素材を集めて脱出を目指す「サバイバルシステム」と、真実に迫る「推理フェーズ」を搭載。選択次第で結末が変わる、全14エンディング。</p><p>ジャンル：恋愛×ホラー・ビジュアルノベル<br>価格：未定<br>発売日：未定<br>開発中</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn main" style="flex:1;min-width:150px" href="op.html" target="_blank" rel="noopener">▶ サンプル動画（OPムービー）</a><a class="btn" style="flex:1;min-width:150px" href="games/yui-demo/" target="_blank" rel="noopener">▶ 体験版を遊ぶ（無料）</a></div><p style="font-size:.82em;color:#5a6b80;margin-top:8px">※体験版は開発中のため、内容が変更になる可能性があります。</p></div><span class="swap"><img src="yui-card6.jpg?v=20261205b" alt="由比の島 キャラクター"><img class="demon" src="yui-demon.jpg?v=20261205a" alt=""></span></div></div>
       
       
-      <h3 class="group-head"><span>―</span> AIに何もかも考えさせたシリーズ <span>―</span></h3>
+      <h3 class="section-head">AIに何もかも考えさせたシリーズ</h3>
       <p class="series-intro">企画・シナリオ・イラスト・プログラムまで、すべてをAIが考えたゲームシリーズです。</p>
       <div class="card game-card wide-card"><div class="yui-flex"><div style="flex:1"><p class="series-name">ホラーゲーム</p><h3>午前2:43、通知が止まらない<span class="sale-badge">発売中</span></h3><p>拾ったスマホを調べるホラーADV。止まらない通知、写真、メッセージを手がかりに、持ち主の身に起きた事件を追います。短編・全年齢。</p><p>ジャンル：ホラーADV<br>価格：300円（税込）<br>販売先：BOOTH</p><a class="btn main" href="https://etudekoubou.booth.pm/items/9326631" target="_blank" rel="noopener">BOOTHで購入する</a></div><img class="wide-shot" src="phone-card.jpg?v=20261207a" alt="午前2:43、通知が止まらない タイトル画面" onclick="showSample(this.src)"></div></div>
       <div class="card game-card wide-card"><div class="yui-flex"><div style="flex:1"><p class="series-name">ノベルゲーム</p><h3>～カオスの予感～<span class="soon-badge">近日発売</span></h3><p>ジャンルが毎日変わるノベルゲーム。学園と時計塔を舞台に、管理AIミラの記憶の欠片を集める物語。2周目には裏ストーリーと真エンドが待っています。</p><p>ジャンル：ビジュアルノベル<br>価格：未定<br>販売先：未定</p><div class="trial"><h4>試作版（無料）</h4><p>本気出してないver。本気版の原型になった短編試作版です。1周約7分。誤字や粗さも含めて、ネタとしてお楽しみください。</p><a class="btn" href="games/kaosu/" target="_blank" rel="noopener">▶ 試作版を遊ぶ</a></div></div><img class="wide-shot" src="chaos-card.jpg?v=20261207a" alt="カオスの予感 キービジュアル" onclick="showSample(this.src)"></div></div>
-      <h3 class="group-head"><span>―</span> フリーゲーム <span>―</span></h3>
+      <h3 class="section-head">フリーゲーム</h3>
       <div class="free-grid">
       <div class="card game-card"><h3>異変ルーム<span class="free-badge">無料ゲーム</span></h3><p class="free-desc">「8番ライク」の異変探しホラー。深夜のワンルームがループしている。異変を見抜いて、脱出を目指す短編です。</p><img class="game-shot" src="ihen-shot.jpg?v=20261205a" alt="異変ルーム プレイ画面" onclick="showSample(this.src)"><p>ジャンル：異変探しホラー</p><a class="btn main" href="games/ihen/" target="_blank" rel="noopener">▶ 遊ぶ</a></div>
       <div class="card game-card"><h3>おにがっこう<span class="free-badge">無料ゲーム</span></h3><p class="free-desc">青鬼風の追いかけっこホラー。霧の島の廃校で、隠された忘れ物を3つ取り戻して逃げ切る短編です。</p><img class="game-shot" src="onigokko-shot.jpg?v=20261207a" alt="おにがっこう プレイ画面" onclick="showSample(this.src)"><p>ジャンル：追いかけっこホラー</p><a class="btn main" href="games/onigokko/" target="_blank" rel="noopener">▶ 遊ぶ</a></div>
@@ -121,8 +141,8 @@
     </div>
   </section>
 
-  <section>
-    <h2>VIDEO</h2>
+  <section class="tabpanel" id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden>
+    <h3 class="section-head">ショート動画</h3>
     <div class="cards">
       <div class="card video-card" style="grid-column:1/-1"><h3>ずんめた雑学</h3><div class="video-media"><img class="video-banner" src="zunmeta-banner-crop.jpg?v=20261207a" alt="ずんめた雑学 バナー"><div class="video-embed"><iframe src="https://www.youtube.com/embed/JA-fhAGWZRI" title="ずんめた雑学 ショート動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div><p>ずんだもんと四国めたんの雑学ショート。<br>毎日3本投稿（7時ごろ・12時ごろ・19時ごろ）</p><a class="btn" href="https://www.youtube.com/@ずんめた雑学ch">チャンネルを見る</a></div>
       <div class="card video-card" style="grid-column:1/-1"><h3>ずんめたニュース</h3><div class="video-media"><img class="video-banner" src="zunmeta-news-banner-crop.jpg?v=20261207a" alt="ずんめたニュース バナー"><div class="video-embed"><iframe src="https://www.youtube.com/embed/ILRhiIdBITg" title="ずんめたニュース ショート動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div><p>ずんだもんと四国めたんがお届けする「笑える明るいニュース」。<br>毎朝7時公開。大事なニュースは噛み砕いて分かりやすく解説します。</p><a class="btn" href="https://www.youtube.com/@ずんめたニュース">チャンネルを見る</a></div>
@@ -130,29 +150,29 @@
       </div>
   </section>
 
-  <section>
-    <h2>MANGA</h2>
+  <section class="tabpanel" id="panel-manga" role="tabpanel" aria-labelledby="tab-manga" hidden>
+    <h3 class="section-head">4コマ漫画</h3>
     <div class="cards">
-<div class="card" style="grid-column:1/-1"><h3>4コマ漫画コーナー</h3><p>ほのぼの系の4コマ漫画、全20作品が読めます。</p><div style="display:flex;gap:10px;margin-top:10px"><img src="manga-09.jpg?v=20261206a" alt="放課後メロンパン戦争" style="flex:1;min-width:0;aspect-ratio:1080/756;object-fit:cover;object-position:top;border-radius:8px"><img src="manga-08.jpg?v=20261206a" alt="ロボット掃除機と猫" style="flex:1;min-width:0;aspect-ratio:1080/756;object-fit:cover;object-position:top;border-radius:8px"><img src="manga-03.jpg?v=20261206a" alt="猫カフェの王様" style="flex:1;min-width:0;aspect-ratio:1080/756;object-fit:cover;object-position:top;border-radius:8px"></div><a class="btn main" href="manga.html">漫画コーナーへ</a></div>
+<div class="card" style="grid-column:1/-1"><h3>4コマ漫画コーナー</h3><p>ほのぼの系の4コマ漫画、全20作品が読めます。</p><div class="manga-samples"><img src="manga-09.jpg?v=20261206a" alt="放課後メロンパン戦争"><img src="manga-08.jpg?v=20261206a" alt="ロボット掃除機と猫"><img src="manga-03.jpg?v=20261206a" alt="猫カフェの王様"></div><a class="btn main" href="manga.html">漫画コーナーへ</a></div>
     </div>
   </section>
 
-  <section>
-    <h2>MATERIAL</h2>
+  <section class="tabpanel" id="panel-material" role="tabpanel" aria-labelledby="tab-material" hidden>
+    <h3 class="section-head">背景素材</h3>
     <div class="cards">
       <div class="card game-card wide-card"><div class="yui-flex"><img class="wide-shot" style="width:34%" src="bg-pack-main.jpg?v=20261208a" alt="閉鎖された山村エリア 背景素材パック メイン画像" onclick="showSample(this.src)"><div style="flex:1"><p class="series-name">TRPG・ゲーム制作用 背景素材</p><h3>閉鎖された山村エリア 背景素材パック<span class="sale-badge">発売中</span></h3><p>閉鎖された山村が舞台の背景素材。全596枚（50か所×6状態・3サイズ同梱）。CoCなど和風ホラーTRPGやマダミス、ゲーム制作に。</p><p>価格：300円（税込）／販売先：BOOTH</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn main" style="flex:1;min-width:140px" href="bg-pack.html">▶ 詳しく見る</a><a class="btn" style="flex:1;min-width:140px" href="https://etudekoubou.booth.pm/items/9329284" target="_blank" rel="noopener">BOOTHで購入する</a></div></div></div></div>
     </div>
   </section>
 
-  <section>
-    <h2>NOTE</h2>
+  <section class="tabpanel" id="panel-note" role="tabpanel" aria-labelledby="tab-note" hidden>
+    <h3 class="section-head">有料マガジン</h3>
     <div class="cards">
-      <div class="card" style="grid-column:1/-1"><img src="note-mag.jpg" alt="noteマガジン「MUSEのはじめ方」カバー"><h3>noteマガジン「MUSEのはじめ方」</h3><p>AIエージェント初心者が1週間で、HP公開・YouTube自動投稿・Discord Bot・経費の半自動化・4コマ漫画まで作った全記録。コードは書かず、読んでもいない。やったのはAIとのやりとりだけ——その「AIの教育の技」を、失敗談まで含めて実録で公開しています。<br>序章（無料）＋全6章＋購入特典、全話セット ¥1,480。</p><a class="btn" href="https://note.com/etude_works/n/na945b54f5443" target="_blank" rel="noopener">まず無料の序章を読む</a><a class="btn main" href="https://note.com/etude_works/m/mc1f9745ea87b" target="_blank" rel="noopener">マガジンを見る（¥1,480）</a></div>
+      <div class="card note-card" style="grid-column:1/-1"><img src="note-mag.jpg" alt="noteマガジン「MUSEのはじめ方」カバー"><h3>noteマガジン「MUSEのはじめ方」</h3><p>AIエージェント初心者が1週間で、HP公開・YouTube自動投稿・Discord Bot・経費の半自動化・4コマ漫画まで作った全記録。コードは書かず、読んでもいない。やったのはAIとのやりとりだけ——その「AIの教育の技」を、失敗談まで含めて実録で公開しています。<br>序章（無料）＋全6章＋購入特典、全話セット ¥1,480。</p><a class="btn" href="https://note.com/etude_works/n/na945b54f5443" target="_blank" rel="noopener">まず無料の序章を読む</a><a class="btn main" href="https://note.com/etude_works/m/mc1f9745ea87b" target="_blank" rel="noopener">マガジンを見る（¥1,480）</a></div>
     </div>
   </section>
 
-  <section>
-    <h2 id="request">REQUEST</h2>
+  <section class="tabpanel" id="panel-request" role="tabpanel" aria-labelledby="tab-request" hidden>
+    <h3 class="section-head">ご依頼</h3>
     <div class="cards">
       <div class="card"><h3>動画編集</h3><p>ショート動画の演出・編集。サムネイル作成も対応します。</p><img class="sample-thumb yt" src="sample-thumb-zunmeta.jpg?v=20261207a" alt="サムネイル サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：YouTubeのサムネイル（タップで拡大）</p></div>
       <div class="card"><h3>画像作成</h3><p>ロゴ・アイコン・バナーなど、チャンネルやSNS用の画像一式。</p><img class="sample-thumb full" style="width:55%;display:block;margin-left:auto;margin-right:auto" src="sample-icon-zunmeta.png?v=20261207a" alt="アイコン サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：チャンネルのアイコン</p></div>
@@ -169,6 +189,8 @@
     <p class="sub">qwerty807426@gmail.com</p>
   </section>
 
+  <p style="display:block;max-width:640px;margin:44px auto 0;background:#e3f2fb;border:1.5px solid #0097c4;color:#0b5f7c;border-radius:999px;padding:9px 18px;font-weight:700;font-size:.95em;text-align:center">このサイト自体も含め、ここにある作品はすべてAIで制作したものです</p>
+
   <footer>
     <p><a href="privacy.html">プライバシーポリシー</a> / <a href="terms.html">利用規約</a></p>
     <p>(c) etude</p>
@@ -180,6 +202,23 @@
 var sw=document.querySelector('.swap');
 if(sw){var showDemon=function(){sw.classList.add('on');setTimeout(function(){sw.classList.remove('on')},2000)};
 setTimeout(function(){showDemon();setInterval(showDemon,8200)},5000);}
+</script>
+<script>
+function showTab(name){
+  var names=['game','video','manga','material','note','request'];
+  names.forEach(function(n){
+    var panel=document.getElementById('panel-'+n);
+    var tab=document.getElementById('tab-'+n);
+    if(panel){panel.hidden=(n!==name);}
+    if(tab){tab.setAttribute('aria-selected', n===name ? 'true' : 'false');}
+  });
+  try{history.replaceState(null,'','#'+name);}catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+(function(){
+  var h=(location.hash||'').replace('#','');
+  if(['game','video','manga','material','note','request'].indexOf(h)>=0){showTab(h);window.scrollTo(0,0);}
+})();
 </script>
 </body>
 </html>
