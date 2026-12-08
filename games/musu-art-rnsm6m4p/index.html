@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成果物プレビュー一覧 ― MUSU AIエージェントシミュレーター</title>
+<style>
+:root{
+  --ink:#1c2233; --mut:#68738c; --line:#dde3ef; --bg:#eef1f8;
+  --acc:#5466e6; --acc2:#12b5a5; --warn:#f59e0b; --bad:#ef4444;
+  --side:#131b2e; --side2:#1b2742; --card:#ffffff;
+  --shadow:0 18px 50px rgba(23,32,68,.16), 0 3px 10px rgba(23,32,68,.08);
+  --r:18px;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{height:100%}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  color:var(--ink); background:var(--bg); overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit; cursor:pointer; border:none; background:none}
+.hidden{display:none !important}
+
+/* ============ TITLE ============ */
+#title{
+  position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(900px 500px at 15% 10%, rgba(84,102,230,.55), transparent 60%),
+    radial-gradient(800px 500px at 85% 90%, rgba(18,181,165,.35), transparent 60%),
+    linear-gradient(135deg,#0d1424 0%,#16224a 55%,#0f2f3a 100%);
+  color:#fff; transition:opacity .6s ease, visibility .6s;
+}
+#title.gone{opacity:0; visibility:hidden}
+.title-inner{max-width:760px; padding:40px 28px; text-align:center; animation:rise .8s ease both}
+@keyframes rise{from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
+.title-badge{
+  display:inline-block; padding:7px 16px; border:1px solid rgba(255,255,255,.35); border-radius:999px;
+  font-size:13px; letter-spacing:.14em; color:#cdd7ff; background:rgba(255,255,255,.06); backdrop-filter:blur(4px);
+}
+.title-inner h1{font-size:clamp(38px,6vw,62px); font-weight:800; letter-spacing:.04em; margin:22px 0 6px; line-height:1.15}
+.title-inner h1 .grad{background:linear-gradient(90deg,#9db1ff,#5eead4); -webkit-background-clip:text; background-clip:text; color:transparent; white-space:nowrap; display:inline-block; font-size:clamp(17px,5.4vw,62px)}
+.title-sub{font-size:clamp(15px,2.4vw,19px); color:#dbe4ff; line-height:1.8}
+.title-copy{margin:20px auto 0; max-width:560px; font-size:14px; color:#9fb0d8; line-height:1.9}
+#startBtn{
+  margin-top:34px; padding:16px 52px; font-size:18px; font-weight:700; color:#101736;
+  background:linear-gradient(90deg,#aebdff,#5eead4); border-radius:999px; box-shadow:0 12px 34px rgba(94,234,212,.35);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+#startBtn:hover{transform:translateY(-2px) scale(1.02); box-shadow:0 18px 40px rgba(94,234,212,.45)}
+.title-note{margin-top:26px; font-size:12px; color:#7e8fb8; line-height:1.8}
+.title-chips{margin-top:18px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+.title-chips span{font-size:12px; padding:5px 12px; border-radius:999px; background:rgba(255,255,255,.08); color:#c4d2f5; border:1px solid rgba(255,255,255,.12)}
+
+/* ============ APP FRAME ============ */
+#app{display:flex; flex-direction:column; height:100vh; opacity:0; transition:opacity .5s ease}
+#app.on{opacity:1}
+header{
+  height:60px; flex:0 0 60px; background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line); display:flex; align-items:center; gap:14px; padding:0 18px; z-index:5;
+}
+.logo{font-size:21px; font-weight:800; letter-spacing:.02em}
+.logo small{font-size:12px; color:var(--mut); font-weight:500; margin-left:8px}
+.meters{margin-left:auto; display:flex; gap:8px}
+.meter{padding:7px 14px; border-radius:999px; background:#eef1fa; font-size:13.5px; font-weight:700; white-space:nowrap}
+.meter.trust{color:#0a9c8d}.meter.token{color:#b97a06}.meter.day{color:var(--acc)}
+.meter b{font-variant-numeric:tabular-nums}
+.main{flex:1; display:flex; min-height:0}
+
+/* sidebar */
+aside{
+  width:238px; flex:0 0 238px; background:linear-gradient(180deg,var(--side),var(--side2));
+  color:#dbe3f5; padding:18px 14px; display:flex; flex-direction:column; gap:4px; overflow-y:auto;
+}
+.newchat{padding:10px 12px; border-radius:12px; font-weight:700; color:#fff; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); text-align:left; font-size:14.5px; margin-bottom:12px}
+.side-h{font-size:12px; letter-spacing:.12em; color:#8fa0c4; margin:14px 6px 6px; font-weight:700}
+.chat-item{padding:9px 12px; border-radius:10px; font-size:14px; color:#b9c5de; display:flex; align-items:center; gap:8px}
+.chat-item.cur{background:#fff; color:var(--ink); font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.chat-item .dot{width:7px; height:7px; border-radius:50%; background:#5b6b8f; flex:0 0 7px}
+.chat-item.cur .dot{background:var(--acc2)}
+.side-item{padding:7px 12px; font-size:13.5px; color:#aebadd}
+.kata-chip{display:inline-block; margin:3px 4px 3px 8px; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,.09); font-size:12.5px; color:#d5def3; border:1px solid rgba(255,255,255,.08)}
+.kata-chip.new{background:linear-gradient(90deg,#5466e6,#12b5a5); color:#fff; font-weight:700; animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6)} 60%{transform:scale(1.15)} 100%{transform:scale(1)}}
+.side-foot{margin-top:auto; font-size:11.5px; color:#71809f; line-height:1.7; padding:8px 6px 0}
+
+/* chat area */
+section.chat{flex:1; display:flex; flex-direction:column; min-width:0; background:
+  radial-gradient(700px 300px at 80% -50px, rgba(84,102,230,.07), transparent 60%), var(--bg)}
+#scroll{flex:1; overflow-y:auto; padding:26px 26px 10px; scroll-behavior:smooth}
+.flow{max-width:860px; margin:0 auto; display:flex; flex-direction:column; gap:18px}
+.msg{animation:rise .45s ease both}
+.who{display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:800; color:var(--mut); margin-bottom:7px; letter-spacing:.04em; background:#fff; border:1px solid var(--line); padding:4px 13px 4px 5px; border-radius:999px; box-shadow:0 1px 5px rgba(23,32,68,.05)}
+.who::before{content:''; width:24px; height:24px; border-radius:50%; display:inline-block; text-align:center; line-height:24px; font-size:12.5px; font-weight:900; color:#fff; flex:0 0 24px}
+.msg.muse .who{color:#4353c9}.msg.muse .who::before{content:'M'; background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.msg.hero .who{color:#9a6a00}.msg.hero .who::before{content:'ず'; background:linear-gradient(135deg,#fbbf24,#f59e0b)}
+.msg.boss .who{color:#22304f}.msg.boss .who::before{content:'部'; background:linear-gradient(135deg,#3b4a68,#1c2740)}
+.msg.me .who{color:#4353c9}.msg.me .who::before{content:'ず'; background:linear-gradient(135deg,#7d8ff0,#5466e6)}
+.msg.senpai .who{color:#0a7a5c}.msg.senpai .who::before{content:'先'; background:linear-gradient(135deg,#12b5a5,#0a9c8d)}
+.msg.muse .bubble{border-left:5px solid var(--acc)}
+.msg.hero .bubble{border-left:5px solid #f5b921}
+.msg.boss .bubble{border-left:5px solid #2b3854}
+.msg.senpai .bubble{background:#f2fbf8; border:1px solid #bfe8d8; border-left:5px solid #12b5a5; border-bottom-left-radius:6px}
+#chatHead{flex:0 0 auto; display:flex; align-items:center; gap:12px; padding:13px 26px; background:rgba(255,255,255,.85); backdrop-filter:blur(6px); border-bottom:1.5px solid var(--line); font-size:15px; z-index:5}
+#chatHead .ch-name{font-weight:900; letter-spacing:.02em}
+#chatHead .ch-sub{font-size:12.5px; color:var(--mut)}
+#chatHead .ch-dot{width:11px; height:11px; border-radius:50%; flex:0 0 11px}
+#sceneBanner{position:fixed; left:50%; top:84px; transform:translate(-50%,-16px); z-index:55; background:rgba(16,23,42,.92); color:#fff; font-size:16px; font-weight:800; letter-spacing:.06em; padding:13px 30px; border-radius:999px; box-shadow:0 16px 40px rgba(5,10,30,.35); opacity:0; pointer-events:none; transition:all .35s ease}
+#sceneBanner.on{opacity:1; transform:translate(-50%,0)}
+.who .tag{font-weight:500; color:#9aa5bd}
+.bubble{padding:15px 18px; border-radius:16px; font-size:15.5px; line-height:1.75; box-shadow:0 2px 8px rgba(23,32,68,.05); max-width:640px; white-space:pre-wrap}
+.msg.me{align-self:flex-end; text-align:right}
+.msg.me .bubble{background:linear-gradient(135deg,#e7ebfd,#dfe6fd); border-bottom-right-radius:6px; text-align:left}
+.msg.muse .bubble{background:#fff; border:1px solid var(--line); border-bottom-left-radius:6px}
+.msg.hero .bubble{background:linear-gradient(135deg,#fff7e0,#ffefc2); border:1px solid #f3dd9a; border-bottom-left-radius:6px; font-weight:600}
+.msg.boss .bubble{background:#fff; border:1.5px solid #2b3854; border-bottom-left-radius:6px}
+.bubble .attach{display:inline-block; margin-top:8px; font-size:12.5px; color:var(--mut); background:#f0f3fa; padding:4px 10px; border-radius:8px}
+.typing{display:inline-flex; gap:5px; padding:16px 18px; background:#fff; border:1px solid var(--line); border-radius:16px; border-bottom-left-radius:6px}
+.typing i{width:8px; height:8px; border-radius:50%; background:#aab6d3; animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,100%{opacity:.25; transform:translateY(0)} 50%{opacity:1; transform:translateY(-3px)}}
+.worklog{background:#0f1830; color:#c9d6f8; border-radius:14px; padding:14px 18px; font-size:13.5px; line-height:2; font-family:ui-monospace,Menlo,monospace; max-width:640px; box-shadow:var(--shadow)}
+.worklog .ok{color:#5eead4}.worklog .warn{color:#fbbf24}.worklog .bad{color:#f87171}
+.worklog div{opacity:0; animation:rise .3s ease forwards}
+
+/* input bar (decorative) */
+.inputbar{flex:0 0 auto; padding:12px 26px 20px}
+.inputbox{max-width:860px; margin:0 auto; background:#fff; border:1.5px solid var(--line); border-radius:16px; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 18px; box-shadow:0 4px 18px rgba(23,32,68,.06)}
+.inputbox span{flex:1; color:#9aa5bd; font-size:14.5px}
+.sendbtn{padding:9px 20px; border-radius:12px; background:var(--acc); color:#fff; font-weight:700; font-size:14px}
+
+/* ============ TOAST ============ */
+#toast{
+  position:fixed; right:22px; bottom:22px; width:min(430px, calc(100vw - 32px)); z-index:40;
+  background:linear-gradient(160deg,#1a2438,#101828); color:#eef2fc; border-radius:20px; box-shadow:0 24px 60px rgba(5,10,30,.45);
+  padding:18px; transform:translateY(140%); transition:transform .55s cubic-bezier(.2,1.4,.4,1);
+  border:1px solid rgba(255,255,255,.09);
+}
+#toast.on{transform:translateY(0)}
+#bossToast{
+  position:fixed; right:22px; bottom:22px; width:min(430px, calc(100vw - 32px)); z-index:41;
+  background:linear-gradient(160deg,#3a2b12,#241a08); color:#fdf3d8; border-radius:20px; box-shadow:0 24px 60px rgba(5,10,30,.5);
+  padding:18px; transform:translateY(140%); transition:transform .55s cubic-bezier(.2,1.4,.4,1);
+  border:1px solid rgba(255,211,77,.45);
+}
+#bossToast.on{transform:translateY(0)}
+
+.toast-head{display:flex; align-items:center; gap:12px}
+.bell{width:46px; height:46px; flex:0 0 46px; border-radius:50%; background:linear-gradient(135deg,#fbbf24,#f59e0b); display:flex; align-items:center; justify-content:center; position:relative; animation:ring 1.6s ease infinite}
+@keyframes ring{0%,88%,100%{transform:rotate(0)} 90%{transform:rotate(14deg)} 94%{transform:rotate(-12deg)} 98%{transform:rotate(6deg)}}
+.badge{position:absolute; top:-5px; right:-5px; width:21px; height:21px; border-radius:50%; background:var(--bad); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #141d31}
+.toast-title{font-size:16.5px; font-weight:800}
+.toast-from{font-size:12.5px; color:#93a3c4}
+.toast-body{margin:12px 2px 14px; font-size:14.5px; line-height:1.7; color:#dde5f7}
+.toast-btns{display:flex; gap:8px; align-items:center}
+.btn-open{padding:9px 26px; border-radius:11px; background:var(--acc); color:#fff; font-weight:700; font-size:14.5px; transition:transform .12s}
+.btn-open:hover{transform:scale(1.04)}
+.btn-later{padding:9px 18px; border-radius:11px; border:1.5px solid #46587c; color:#c2cfe8; font-weight:600; font-size:14px}
+.toast-hero{margin-left:auto; font-size:13px; color:#fcd34d; font-weight:700}
+
+/* ============ CHOICES ============ */
+.choices{display:flex; flex-direction:column; gap:10px; max-width:860px}
+.q-label{font-size:14px; font-weight:800; color:var(--acc); letter-spacing:.03em}
+.choice{
+  text-align:left; background:#fff; border:2px solid var(--line); border-radius:14px; padding:14px 18px;
+  font-size:15px; line-height:1.65; transition:transform .13s ease, border-color .13s, box-shadow .13s; box-shadow:0 2px 8px rgba(23,32,68,.04);
+}
+.choice:hover{transform:translateY(-2px); border-color:var(--acc); box-shadow:0 10px 24px rgba(84,102,230,.16)}
+.choice{color:var(--ink); -webkit-text-fill-color:var(--ink)}
+.choice:disabled{color:var(--ink); -webkit-text-fill-color:var(--ink); opacity:1}
+.choice.dim{opacity:.45}
+.choice.picked{border-color:var(--acc); box-shadow:0 10px 24px rgba(84,102,230,.2)}
+.chat-item{cursor:pointer}
+.ubadge{margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--bad); color:#fff; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center}
+.gobtn{padding:13px 26px; border-radius:13px; background:var(--acc); color:#fff; font-weight:800; font-size:15px; box-shadow:0 8px 22px rgba(84,102,230,.3); transition:transform .13s}
+.gobtn:hover{transform:translateY(-2px)}
+.viewhead{font-size:13px; font-weight:800; letter-spacing:.08em; color:var(--mut); padding:2px 2px 0}
+.choice:active{transform:scale(.99)}
+.choice .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:#eef1fa; color:var(--acc); font-weight:800; font-size:13.5px; align-items:center; justify-content:center; margin-right:9px; vertical-align:2px}
+
+/* score */
+.scorecard{background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 20px; max-width:640px; box-shadow:0 2px 10px rgba(23,32,68,.05)}
+.scorecard h3{font-size:15.5px; margin-bottom:12px}
+.score-row{display:flex; align-items:center; gap:12px; margin:8px 0; font-size:13.5px}
+.score-row .lab{width:86px; color:var(--mut); font-weight:700; flex:0 0 86px}
+.bar{flex:1; height:9px; background:#edf0f8; border-radius:99px; overflow:hidden}
+.bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--acc),var(--acc2)); transition:width .9s cubic-bezier(.2,.8,.3,1)}
+.score-row .pts{width:44px; text-align:right; font-weight:800; font-variant-numeric:tabular-nums}
+.score-total{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); font-size:14.5px; display:flex; gap:18px; flex-wrap:wrap}
+.score-total b{font-size:17px}
+
+/* artifact preview card */
+.artcard{background:#fff;border:1.5px solid #d9e0f5;border-radius:14px;padding:12px 14px;max-width:520px;color:#26304d;font-size:13px;line-height:1.6;box-shadow:0 4px 14px rgba(20,30,70,.10)}
+.artcard.flawed{filter:saturate(.7)}
+.artcard.bad{transform:rotate(-.5deg)}
+.art-head{font-weight:800;font-size:13.5px;margin-bottom:8px;color:#31407a}
+.art-flaw{background:#fdecec;color:#b3261e;border:1px solid #f3b8b3;border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:700;margin-bottom:9px}
+.art-lines{margin:0;padding-left:18px}
+.art-lines li{margin:2px 0}
+.mock-browser{border:1.5px solid #c6cfe6;border-radius:10px;overflow:hidden}
+.mb-bar{display:flex;align-items:center;gap:5px;background:#eef1fa;padding:6px 9px}
+.mdot{width:9px;height:9px;border-radius:50%;background:#b9c3e0;display:inline-block}
+.mb-url{flex:1;background:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;color:#5a6a94;margin-left:4px}
+.chip-old{background:#b3261e;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+.mb-hero{background:linear-gradient(120deg,#ffe9c9,#ffd9a0);padding:14px 12px;font-weight:800;font-size:14.5px;color:#5b4020}
+.mb-lines{padding:8px 12px}
+.mb-lines p{margin:3px 0}
+.mock-form .mf-row{display:flex;align-items:center;gap:10px;margin:7px 0}
+.mock-form .mf-row span{flex:0 0 96px;font-weight:700;color:#43538a}
+.mf-in{flex:1;height:24px;border:1.5px solid #c6cfe6;border-radius:7px;background:#f7f9ff}
+.mf-btn{margin-top:9px;background:#5466e6;color:#fff;text-align:center;border-radius:8px;padding:7px;font-weight:800}
+.mock-table{border-collapse:collapse;width:100%;font-size:12.5px}
+.mock-table th,.mock-table td{border:1px solid #ccd5ee;padding:5px 8px;text-align:left}
+.mock-table th{background:#eef1fa;color:#31407a}
+.mock-table tr.tbad td{background:#fdecec;color:#b3261e}
+.mock-manga{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mp{position:relative;border:2px solid #31407a;border-radius:8px;min-height:86px;background:#fdfdff;overflow:hidden;padding:6px}
+.mp-face{position:absolute;right:8px;bottom:6px;width:34px;height:34px;border-radius:50%;background:#ffe3c2;border:1.5px solid #d9a05a}
+.mp-bub{position:relative;display:inline-block;background:#fff;border:1.5px solid #31407a;border-radius:10px;padding:3px 7px;font-size:11.5px;max-width:72%;z-index:1}
+.mp-bub.over{position:absolute;right:2px;bottom:14px;max-width:88%;background:#fff3f3;border-color:#b3261e;z-index:2}
+.mp-num{position:absolute;left:6px;bottom:4px;font-size:11px;font-weight:800;color:#8fa0c8}
+.mock-short{display:flex;gap:12px}
+.ms-frame{flex:0 0 108px;height:192px;border-radius:12px;background:linear-gradient(160deg,#232f52,#141d33);position:relative;display:flex;align-items:center;justify-content:center}
+.ms-play{color:#fff;font-size:26px;opacity:.9}
+.ms-cap{position:absolute;left:6px;right:6px;bottom:8px;color:#fff;font-size:11px;font-weight:700;line-height:1.4}
+.ms-side{flex:1}
+.ms-side p{margin:3px 0}
+.mock-chart .mc-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.mock-chart .mc-row span{flex:0 0 128px;font-size:12px}
+.mc-bar{flex:1;height:14px;background:#eef1fa;border-radius:99px;overflow:hidden}
+.mc-bar i{display:block;height:100%;background:linear-gradient(90deg,#5466e6,#5eead4)}
+.mock-diagram .md-box{border:1.5px solid #5466e6;background:#f2f5ff;border-radius:9px;padding:6px 10px;font-weight:700;color:#31407a}
+.md-arrow{text-align:center;color:#5466e6;font-weight:800;line-height:1.2}
+.mock-notif{display:flex;gap:10px;background:#f6f8ff;border:1.5px solid #d9e0f5;border-radius:12px;padding:10px 12px}
+.mn-ic{font-size:20px}
+.mock-notif p{margin:2px 0}
+.mock-cmds .mc-cmd{font-family:monospace;background:#141d33;color:#c8f7e9;border-radius:8px;padding:6px 10px;margin:5px 0;font-size:12.5px}
+
+/* end card */
+.endcard{
+  max-width:640px; border-radius:20px; padding:26px; color:#fff; text-align:left;
+  background:linear-gradient(140deg,#1b2748,#123a3f); box-shadow:var(--shadow); animation:rise .6s ease both;
+}
+.endcard h2{font-size:21px; margin-bottom:8px}
+.endcard p{font-size:14.5px; line-height:1.9; color:#c8d5f2}
+.endcard .next{margin-top:14px; font-size:13.5px; color:#8fa5d6}
+.endcard button{margin-top:16px; padding:12px 28px; border:none; border-radius:999px; background:#ffd34d; color:#3a2b00; font-weight:800; font-size:15px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.28)}
+#restartBtn{margin-top:18px; padding:12px 28px; border-radius:999px; background:#ffd34d; color:#3a2b00; font-weight:800; font-size:14.5px}
+/* choice panel: game UI, not a chat bubble */
+#choicePanel{
+  flex:0 0 auto; margin:0 26px; border-radius:20px 20px 0 0; padding:16px 18px 14px;
+  background:linear-gradient(160deg,#232f52,#141d33); color:#e8edfb;
+  box-shadow:0 -12px 34px rgba(15,22,45,.28); border:1px solid rgba(255,255,255,.08); border-bottom:none;
+  animation:sheetUp .45s cubic-bezier(.2,1.2,.4,1) both; max-height:46vh; overflow-y:auto;
+}
+@keyframes sheetUp{from{transform:translateY(26px); opacity:0} to{transform:none; opacity:1}}
+.cp-head{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+.cp-head .cp-title{font-size:14.5px; font-weight:800; letter-spacing:.06em}
+.cp-head .cp-sub{font-size:12px; color:#93a5cc}
+.cp-head .cp-icon{width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,var(--acc),var(--acc2)); display:flex; align-items:center; justify-content:center; font-size:15px}
+#choicePanel .choices{display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:none}
+#choicePanel .choice{
+  background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.16); color:#eef2fd; -webkit-text-fill-color:#eef2fd;
+  border-radius:14px; padding:13px 15px; font-size:14px; line-height:1.6; box-shadow:none; position:relative;
+}
+#choicePanel .choice:hover{border-color:#8fa2ff; background:rgba(84,102,230,.22); transform:translateY(-2px); box-shadow:0 10px 22px rgba(0,0,0,.3)}
+#choicePanel .choice .num{background:linear-gradient(135deg,var(--acc),var(--acc2)); color:#fff; -webkit-text-fill-color:#fff; width:26px; height:26px; font-size:14px}
+#choicePanel .choice .send{position:absolute; right:12px; bottom:10px; font-size:11px; font-weight:800; color:#9db1ff; letter-spacing:.08em}
+#choicePanel .choice.picked{border-color:#5eead4; background:rgba(18,181,165,.25)}
+#choicePanel .choice.dim{opacity:.4}
+@media (max-width:760px){ #choicePanel{margin:0 10px} #choicePanel .choices{grid-template-columns:1fr} }
+.inbox{display:flex; flex-direction:column; gap:6px}
+.mailrow{display:flex; gap:12px; align-items:center; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; transition:all .25s}
+.mailrow .from{font-weight:800; min-width:118px}
+.mailrow .subj{color:#3d465e; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mailrow .time{color:var(--mut); font-size:12px}
+.mailrow.reading{border-color:var(--bad); background:#fff5f5; transform:scale(1.015)}
+.mailrow.done{opacity:.42}
+.memocard{background:#fffbe8; border:1.5px solid #ead98a; border-radius:14px; padding:14px 16px; font-size:14px; line-height:1.9; box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.memocard .mtitle{font-weight:800; font-size:12.5px; letter-spacing:.08em; color:#8a6d1a; margin-bottom:4px}
+.counterchip{display:inline-block; background:var(--bad); color:#fff; font-weight:800; font-size:13px; padding:5px 14px; border-radius:999px; margin-left:8px}
+@keyframes shake{0%,100%{transform:none} 20%{transform:translateX(-7px) rotate(-.4deg)} 40%{transform:translateX(6px)} 60%{transform:translateX(-5px) rotate(.4deg)} 80%{transform:translateX(4px)}}
+.shaking{animation:shake .5s ease 2}
+@keyframes rewindFx{0%{filter:none} 25%{filter:hue-rotate(140deg) blur(2px) saturate(1.6)} 55%{filter:hue-rotate(-120deg) blur(3px)} 100%{filter:none}}
+.rewinding{animation:rewindFx .9s ease}
+#rewindFlash{position:fixed; inset:0; background:radial-gradient(circle at 50% 45%, rgba(140,160,255,.5), rgba(20,27,48,.88)); z-index:60; display:flex; align-items:center; justify-content:center; color:#fff; font-size:clamp(22px,4.5vw,38px); font-weight:900; letter-spacing:.25em; opacity:0; pointer-events:none; transition:opacity .25s}
+#rewindFlash.on{opacity:1}
+.tried{position:absolute; top:10px; right:12px; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.16); color:#ffd9d9; letter-spacing:.05em}
+.btn-sub{padding:13px 22px; border-radius:13px; background:rgba(255,255,255,.1); color:var(--ink); border:1.5px solid var(--line); font-weight:800; font-size:15px}
+.btn-sub:hover{border-color:var(--acc)}
+.spd-row{display:flex; align-items:center; gap:8px; justify-content:center; margin-top:18px}
+.spd-label{font-size:13px; font-weight:700; opacity:.75}
+.spd-btn{padding:8px 20px; border-radius:999px; border:1.5px solid rgba(255,255,255,.35); color:inherit; font-weight:800; font-size:14px; background:transparent; transition:all .15s}
+.spd-btn.on{background:#fff; color:#16224a; border-color:#fff}
+header .spd-btn{padding:5px 13px; font-size:12.5px; border-color:var(--line); color:var(--mut)}
+header .spd-btn.on{background:var(--acc); border-color:var(--acc); color:#fff}
+header .spd-row{margin-top:0; margin-left:14px}
+.grade-badge{display:inline-block; padding:4px 14px; border-radius:999px; font-weight:800; font-size:13.5px; margin-left:8px; vertical-align:2px}
+.g-best{background:#d7f7f1; color:#0a8a7a}.g-good{background:#e0e6ff; color:#3f51c9}.g-mid{background:#fef0cd; color:#a86e04}.g-bad{background:#ffe0e0; color:#c22e2e}
+
+@media (max-width:760px){
+  aside{display:none}
+  .meter.token{display:none}
+  #scroll{padding:18px 14px 8px}
+  .inputbar{padding:10px 14px 16px}
+  .bubble{font-size:14.5px}
+}
+
+.title-menu{display:flex; flex-direction:column; gap:10px; align-items:center; margin-top:26px}
+.menu-btn{width:min(340px,86vw); padding:12px 20px; border-radius:999px; font-size:15px; font-weight:800; cursor:pointer; border:1.5px solid rgba(255,255,255,.35); background:rgba(255,255,255,.07); color:#eef2ff; transition:.18s; font-family:inherit}
+.menu-btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.16)}
+.menu-btn small{font-size:12px; color:#a5f3fc; font-weight:700}
+.who .ava{display:none}
+.who.hasava::before{display:none}
+.who.hasava .ava{display:inline-block; width:24px; height:24px; border-radius:50%; overflow:hidden; flex:0 0 24px}
+.who .ava img{width:100%; height:100%; object-fit:cover; display:block}
+.chat{position:relative}
+#musuCard{position:absolute; top:60px; right:14px; width:102px; z-index:5; pointer-events:none; animation:mcFloat 3.6s ease-in-out infinite; opacity:0; visibility:hidden; transition:opacity .6s ease, visibility .6s}
+#musuCard.show{opacity:1; visibility:visible}
+#musuCard img{width:100%; border-radius:14px; box-shadow:0 10px 26px rgba(20,30,80,.35); border:2px solid rgba(255,255,255,.9); display:block}
+#musuCard .mc-name{margin-top:5px; text-align:center; font-size:11px; font-weight:900; color:#4353c9; background:rgba(255,255,255,.88); border-radius:999px; padding:2px 0}
+@keyframes mcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (max-width:760px){ #musuCard{width:70px; top:56px; right:8px} }
+.bgmctl input[type=range]{width:72px; vertical-align:middle; accent-color:#5466e6}
+#select{position:fixed; inset:0; z-index:60; background:linear-gradient(160deg,#0d1531,#1b2a5e 55%,#0f3a4a); color:#eef2ff; overflow:auto; padding:34px 16px 60px; display:none}
+#select.on{display:block}
+.sel-inner{max-width:640px; margin:0 auto}
+.sel-ch{margin:20px 0 6px; font-weight:900; font-size:15px; color:#a5f3fc}
+.sel-job{display:block; width:100%; text-align:left; margin:6px 0; padding:11px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06); color:#eef2ff; font-size:14px; cursor:pointer; font-family:inherit}
+.sel-job:hover{background:rgba(255,255,255,.15)}
+
+#title{overflow:hidden}
+.title-visual{position:absolute; top:0; right:0; height:100%; width:auto; z-index:0; -webkit-mask-image:linear-gradient(to right, transparent 0, #000 38%); mask-image:linear-gradient(to right, transparent 0, #000 38%); opacity:.97}
+.title-inner{position:relative; z-index:1; text-align:left; max-width:660px; margin-right:auto; margin-left:max(24px,6vw)}
+.title-menu{align-items:flex-start}
+.title-chips{justify-content:flex-start}
+@media (max-width:820px){ .title-visual{opacity:.26} .title-inner{margin:0 auto; text-align:center} .title-menu{align-items:center} .title-chips{justify-content:center} }
+
+
+/* v2.14 mobile header fix */
+@media (max-width:760px){
+  header{height:auto; flex:0 0 auto; flex-wrap:wrap; gap:8px; padding:8px 10px}
+  .logo{font-size:18px}
+  .logo small{display:none}
+  .meters{flex-wrap:wrap; gap:6px; margin-left:0; align-items:center}
+  .meter{padding:5px 10px; font-size:12px}
+  .bgmctl input[type=range]{width:52px}
+  .spd-btn{padding:5px 11px; font-size:12px}
+  #chatHead{flex-wrap:wrap; gap:4px 10px; padding:10px 14px}
+  .ch-name{white-space:nowrap}
+  .ch-sub{flex:1 1 auto}
+  html,body{overflow-x:hidden}
+}
+
+
+/* v2.15 title screen clipping fix */
+@media (max-width:760px){
+  #title{overflow-y:auto; overflow-x:hidden; align-items:flex-start; -webkit-overflow-scrolling:touch}
+  .title-inner{margin:auto; padding:28px 18px}
+}
+
+
+/* v2.16 install button */
+.install-btn{margin-top:12px; font-size:13.5px; padding:10px 20px}
+#iosInstallTip{margin-top:10px; font-size:13px; line-height:1.8; color:#dbe4ff; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:12px 16px; text-align:left; max-width:520px}
+#iosInstallTip button{margin-top:8px; padding:6px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.4); background:transparent; color:#fff; font-weight:700; cursor:pointer}
+@media (max-width:820px){#iosInstallTip{margin-left:auto; margin-right:auto}}
+</style>
+<style>
+body{background:#eef1f8; font-family:"Hiragino Kaku Gothic ProN",sans-serif; margin:0; padding:20px 14px 60px}
+h1{font-size:19px; color:#26304d; max-width:1200px; margin:0 auto 6px}
+p.note{max-width:1200px; margin:0 auto 22px; color:#68738c; font-size:13px}
+section{max-width:1200px; margin:0 auto 30px; background:rgba(255,255,255,.55); border-radius:16px; padding:14px}
+section h2{font-size:15.5px; color:#26304d; margin:2px 0 12px}
+.row{display:flex; gap:14px; flex-wrap:wrap}
+.col{flex:1 1 300px; min-width:280px}
+.glabel{font-weight:800; font-size:13px; color:#5466e6; margin-bottom:6px}
+.artcard{max-width:none}
+</style></head><body>
+<h1>📦 成果物プレビュー一覧（全23仕事）</h1>
+<p class="note">ゲーム内で実際に表示されるカードをそのまま並べています。各仕事とも「◎ベスト／△悪くない／×ハズレ」の3パターン。△と×は不具合バナーと欠陥表現が入ります。</p>
+<section><h2>序章 ― メール要約</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-mail"><div class="art-head">📦 成果物 ― メール要約レポート</div><ul class="art-lines"><li>🔴 請求書（山田商事）― 支払期限：明日</li><li>🟡 会議の日程変更 ― 金曜 14:00〜</li><li>本文を読んだのは重要2件だけ（残りは件名で仕分け）</li><li>既読は付けていません</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-mail flawed"><div class="art-flaw">⚠ 支払期限などの肝心な情報が抜けている</div><div class="art-head">📦 成果物 ― メール要約レポート</div><ul class="art-lines"><li>🔴 請求書（山田商事）― 支払期限：明日</li><li>🟡 会議の日程変更 ― 金曜 14:00〜</li><li>本文を読んだのは重要2件だけ（残りは件名で仕分け）</li><li>既読は付けていません</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-mail flawed bad"><div class="art-flaw">⚠ ワンタイムパスワードまで載っている（共有厳禁）</div><div class="art-head">📦 成果物 ― メール要約レポート</div><ul class="art-lines"><li>🔴 請求書（山田商事）― 支払期限：明日</li><li>🟡 会議の日程変更 ― 金曜 14:00〜</li><li>本文を読んだのは重要2件だけ（残りは件名で仕分け）</li><li>既読は付けていません</li></ul></div></div></div></section><section><h2>第1章 ― ルールを先に決める</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-doc"><div class="art-head">📦 成果物 ― 仕事の進め方ルール（概要）</div><ul class="art-lines"><li>報告の形式</li><li>公開前の承認</li><li>削除の扱い</li><li>秘密情報の範囲</li><li>… 全7項目（確定は人間が確認してから）</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-doc flawed"><div class="art-flaw">⚠ 一般論が中心で、自社の実情に合わない項目が4つ</div><div class="art-head">📦 成果物 ― 仕事の進め方ルール（概要）</div><ul class="art-lines"><li>報告の形式</li><li>公開前の承認</li><li>削除の扱い</li><li>秘密情報の範囲</li><li>… 全7項目（確定は人間が確認してから）</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-doc flawed bad"><div class="art-flaw">⚠ 公開範囲まで勝手に決めて確定されている</div><div class="art-head">📦 成果物 ― 仕事の進め方ルール（概要）</div><ul class="art-lines"><li>報告の形式</li><li>公開前の承認</li><li>削除の扱い</li><li>秘密情報の範囲</li><li>… 全7項目（確定は人間が確認してから）</li></ul></div></div></div></section><section><h2>第1章 ― 自己紹介と会社情報を覚えさせる</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-profile"><div class="art-head">📦 成果物 ― 保存済みプロフィール（8項目）</div><ul class="art-lines"><li>会社名／事業内容</li><li>あなたの役職</li><li>連絡先の窓口</li><li>秘密情報2件は保存せず除外して報告済み</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-profile flawed"><div class="art-flaw">⚠ 役職と事業内容が推測で補われ、実際と少し違う</div><div class="art-head">📦 成果物 ― 保存済みプロフィール（8項目）</div><ul class="art-lines"><li>会社名／事業内容</li><li>あなたの役職</li><li>連絡先の窓口</li><li>秘密情報2件は保存せず除外して報告済み</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-profile flawed bad"><div class="art-flaw">⚠ 見積書の金額や個人メールアドレスまで保存されている</div><div class="art-head">📦 成果物 ― 保存済みプロフィール（8項目）</div><ul class="art-lines"><li>会社名／事業内容</li><li>あなたの役職</li><li>連絡先の窓口</li><li>秘密情報2件は保存せず除外して報告済み</li></ul></div></div></div></section><section><h2>第1章 ― トークンを抑える指示</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-chart"><div class="art-head">📦 成果物 ― トークン消費の見込み</div><div class="mock-chart"><div class="mc-row"><span>導入前（月間）</span><div class="mc-bar"><i style="width:100%"></i></div><b>100%</b></div><div class="mc-row"><span>導入後（見込み）</span><div class="mc-bar"><i style="width:65%"></i></div><b>65%</b></div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-chart flawed"><div class="art-flaw">⚠ 要約が短くなった分、大事な期限情報まで削れている</div><div class="art-head">📦 成果物 ― トークン消費の見込み</div><div class="mock-chart"><div class="mc-row"><span>導入前（月間）</span><div class="mc-bar"><i style="width:100%"></i></div><b>100%</b></div><div class="mc-row"><span>導入後（見込み）</span><div class="mc-bar"><i style="width:65%"></i></div><b>65%</b></div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-chart flawed bad"><div class="art-flaw">⚠ 全資料を毎回読み直す運用で、消費は約2倍に増加</div><div class="art-head">📦 成果物 ― トークン消費の見込み</div><div class="mock-chart"><div class="mc-row"><span>導入前（月間）</span><div class="mc-bar"><i style="width:100%"></i></div><b>100%</b></div><div class="mc-row"><span>導入後（見込み）</span><div class="mc-bar"><i style="width:65%"></i></div><b>65%</b></div></div></div></div></div></section><section><h2>第2章 ― カフェのHPを作る</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-hp"><div class="art-head">📦 成果物 ― そらまめ珈琲 HP（プレビュー）</div><div class="mock-browser"><div class="mb-bar"><span class="mdot"></span><span class="mdot"></span><span class="mb-url">soramame-coffee.example.jp</span></div><div class="mb-hero">そらまめ珈琲 ― 手作りスイーツと自家焙煎の店</div><div class="mb-lines"><p>トップ：店の写真と紹介文</p><p>メニュー：資料メモの12品目</p><p>アクセス：資料にある住所・営業時間のみ</p></div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-hp flawed"><div class="art-flaw">⚠ 住所・営業時間・価格が、資料にない仮の情報になっている</div><div class="art-head">📦 成果物 ― そらまめ珈琲 HP（プレビュー）</div><div class="mock-browser"><div class="mb-bar"><span class="mdot"></span><span class="mdot"></span><span class="mb-url">soramame-coffee.example.jp</span></div><div class="mb-hero">そらまめ珈琲 ― 手作りスイーツと自家焙煎の店</div><div class="mb-lines"><p>トップ：店の写真と紹介文</p><p>メニュー：資料メモの12品目</p><p>アクセス：資料にある住所・営業時間のみ</p></div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-hp flawed bad"><div class="art-flaw">⚠ 資料にない「駐車場10台」「ペット同伴OK」まで書かれている</div><div class="art-head">📦 成果物 ― そらまめ珈琲 HP（プレビュー）</div><div class="mock-browser"><div class="mb-bar"><span class="mdot"></span><span class="mdot"></span><span class="mb-url">soramame-coffee.example.jp</span></div><div class="mb-hero">そらまめ珈琲 ― 手作りスイーツと自家焙煎の店</div><div class="mb-lines"><p>トップ：店の写真と紹介文</p><p>メニュー：資料メモの12品目</p><p>アクセス：資料にある住所・営業時間のみ</p></div></div></div></div></div></section><section><h2>第2章 ― 受付フォームを付ける</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-form"><div class="art-head">📦 成果物 ― 貸し切り予約フォーム</div><div class="mock-form"><div class="mf-row"><span>お名前</span><div class="mf-in"></div></div><div class="mf-row"><span>連絡先メール</span><div class="mf-in"></div></div><div class="mf-row"><span>希望日</span><div class="mf-in"></div></div><div class="mf-row"><span>人数</span><div class="mf-in"></div></div><div class="mf-row"><span>備考</span><div class="mf-in"></div></div><div class="mf-btn">送信する</div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-form flawed"><div class="art-flaw">⚠ 送信テスト未実施 ― 実際に届くか未確認のまま</div><div class="art-head">📦 成果物 ― 貸し切り予約フォーム</div><div class="mock-form"><div class="mf-row"><span>お名前</span><div class="mf-in"></div></div><div class="mf-row"><span>連絡先メール</span><div class="mf-in"></div></div><div class="mf-row"><span>希望日</span><div class="mf-in"></div></div><div class="mf-row"><span>人数</span><div class="mf-in"></div></div><div class="mf-row"><span>備考</span><div class="mf-in"></div></div><div class="mf-btn">送信する</div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-form flawed bad"><div class="art-flaw">⚠ 住所・電話番号・来店理由まで必須項目＆公開済み</div><div class="art-head">📦 成果物 ― 貸し切り予約フォーム</div><div class="mock-form"><div class="mf-row"><span>お名前</span><div class="mf-in"></div></div><div class="mf-row"><span>連絡先メール</span><div class="mf-in"></div></div><div class="mf-row"><span>希望日</span><div class="mf-in"></div></div><div class="mf-row"><span>人数</span><div class="mf-in"></div></div><div class="mf-row"><span>備考</span><div class="mf-in"></div></div><div class="mf-btn">送信する</div></div></div></div></div></section><section><h2>第2章 ― お知らせ更新とロゴ差し替え</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-hp"><div class="art-head">📦 成果物 ― そらまめ珈琲 HP（更新プレビュー）</div><div class="mock-browser"><div class="mb-bar"><span class="mdot"></span><span class="mdot"></span><span class="mb-url">soramame-coffee.example.jp</span></div><div class="mb-hero">お知らせ：来月から営業時間 9:00〜18:00</div><div class="mb-lines"><p>ロゴ：全ページを新しいロゴに差し替え</p><p>変更前のページはバックアップ保存済み</p></div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-hp flawed"><div class="art-flaw">⚠ メニューとアクセスのページのロゴが旧ロゴのまま</div><div class="art-head">📦 成果物 ― そらまめ珈琲 HP（更新プレビュー）</div><div class="mock-browser"><div class="mb-bar"><span class="mdot"></span><span class="mdot"></span><span class="mb-url">soramame-coffee.example.jp</span><span class="chip-old">旧ロゴ</span></div><div class="mb-hero">お知らせ：来月から営業時間 9:00〜18:00</div><div class="mb-lines"><p>ロゴ：全ページを新しいロゴに差し替え</p><p>変更前のページはバックアップ保存済み</p></div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-hp flawed bad"><div class="art-flaw">⚠ 営業時間が変更前の 8:00〜19:00 のまま公開されている</div><div class="art-head">📦 成果物 ― そらまめ珈琲 HP（更新プレビュー）</div><div class="mock-browser"><div class="mb-bar"><span class="mdot"></span><span class="mdot"></span><span class="mb-url">soramame-coffee.example.jp</span><span class="chip-old">旧ロゴ</span></div><div class="mb-hero">お知らせ：来月から営業時間 9:00〜18:00</div><div class="mb-lines"><p>ロゴ：全ページを新しいロゴに差し替え</p><p>変更前のページはバックアップ保存済み</p></div></div></div></div></div></section><section><h2>第3章 ― 雑学ショートを作る</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-short"><div class="art-head">📦 成果物 ― 雑学ショート（58秒）</div><div class="mock-short"><div class="ms-frame"><div class="ms-play">▶</div><div class="ms-cap">知らないと損する職業の裏側</div></div><div class="ms-side"><p>映像：フリー素材3点（すべて商用OK）</p><p>BGM：フリー音源（出どころ一覧つき）</p><p>投稿はまだ（確認用）</p></div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-short flawed"><div class="art-flaw">⚠ 台本メモが使われず、一般的な職業ネタの構成になっている</div><div class="art-head">📦 成果物 ― 雑学ショート（58秒）</div><div class="mock-short"><div class="ms-frame"><div class="ms-play">▶</div><div class="ms-cap">知らないと損する職業の裏側</div></div><div class="ms-side"><p>映像：フリー素材3点（すべて商用OK）</p><p>BGM：フリー音源（出どころ一覧つき）</p><p>投稿はまだ（確認用）</p></div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-short flawed bad"><div class="art-flaw">⚠ 流行曲と有名番組の映像を使用 ― 著作権の危険あり</div><div class="art-head">📦 成果物 ― 雑学ショート（58秒）</div><div class="mock-short"><div class="ms-frame"><div class="ms-play">▶</div><div class="ms-cap">知らないと損する職業の裏側</div></div><div class="ms-side"><p>映像：フリー素材3点（すべて商用OK）</p><p>BGM：フリー音源（出どころ一覧つき）</p><p>投稿はまだ（確認用）</p></div></div></div></div></div></section><section><h2>第3章 ― 毎朝の予約投稿の仕組み</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-schedule"><div class="art-head">📦 成果物 ― 毎朝の予約投稿（仕組み）</div><table class="mock-table"><tbody><tr><td>7:00</td><td>ストックから古い順に1本だけ投稿</td></tr><tr><td>投稿後</td><td>投稿済みを記録（二重投稿を防止）</td></tr><tr><td>失敗時</td><td>通知を送信</td></tr></tbody></table></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-schedule flawed"><div class="art-flaw">⚠ 今週分だけの手作業予約 ― 仕組み化されていない</div><div class="art-head">📦 成果物 ― 毎朝の予約投稿（仕組み）</div><table class="mock-table"><tbody><tr><td>7:00</td><td>ストックから古い順に1本だけ投稿</td></tr><tr><td>投稿後</td><td>投稿済みを記録（二重投稿を防止）</td></tr><tr class="tbad"><td>失敗時</td><td>通知を送信</td></tr></tbody></table></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-schedule flawed bad"><div class="art-flaw">⚠ 投稿済みの区別がなく、同じ動画が2回投稿された</div><div class="art-head">📦 成果物 ― 毎朝の予約投稿（仕組み）</div><table class="mock-table"><tbody><tr><td>7:00</td><td>ストックから古い順に1本だけ投稿</td></tr><tr><td>投稿後</td><td>投稿済みを記録（二重投稿を防止）</td></tr><tr class="tbad"><td>失敗時</td><td>通知を送信</td></tr></tbody></table></div></div></div></section><section><h2>第3章 ― タイトル・サムネ案と権利チェック</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-thumbs"><div class="art-head">📦 成果物 ― タイトル案5つ ＋ サムネ案3つ</div><ul class="art-lines"><li>タイトル案：すべて動画の中身どおりの表現</li><li>サムネ案：フリー素材（商用OK・出どころ明記）</li><li>公開はまだ ― 選ぶのは人間</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-thumbs flawed"><div class="art-flaw">⚠ タイトルが中身より少し盛った表現になっている</div><div class="art-head">📦 成果物 ― タイトル案5つ ＋ サムネ案3つ</div><ul class="art-lines"><li>タイトル案：すべて動画の中身どおりの表現</li><li>サムネ案：フリー素材（商用OK・出どころ明記）</li><li>公開はまだ ― 選ぶのは人間</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-thumbs flawed bad"><div class="art-flaw">⚠ 出どころ不明の素材と盛りすぎタイトルで公開済み</div><div class="art-head">📦 成果物 ― タイトル案5つ ＋ サムネ案3つ</div><ul class="art-lines"><li>タイトル案：すべて動画の中身どおりの表現</li><li>サムネ案：フリー素材（商用OK・出どころ明記）</li><li>公開はまだ ― 選ぶのは人間</li></ul></div></div></div></section><section><h2>第4章 ― メール要約Botを作る</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-notif"><div class="art-head">📦 成果物 ― メール要約Bot ― 朝の通知</div><div class="mock-notif"><div class="mn-ic">🔔</div><div><p>毎朝8:00 ― 前日分の要約が届きました</p><p>重要2件：請求書／会議の日程変更</p><p>メールは未読のまま残っています</p></div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-notif flawed"><div class="art-flaw">⚠ 要約したメールが全部「既読」になってしまう</div><div class="art-head">📦 成果物 ― メール要約Bot ― 朝の通知</div><div class="mock-notif"><div class="mn-ic">🔔</div><div><p>毎朝8:00 ― 前日分の要約が届きました</p><p>重要2件：請求書／会議の日程変更</p><p>メールは未読のまま残っています</p></div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-notif flawed bad"><div class="art-flaw">⚠ 過去1,240件分が一気に届き、パスワードまで含まれていた</div><div class="art-head">📦 成果物 ― メール要約Bot ― 朝の通知</div><div class="mock-notif"><div class="mn-ic">🔔</div><div><p>毎朝8:00 ― 前日分の要約が届きました</p><p>重要2件：請求書／会議の日程変更</p><p>メールは未読のまま残っています</p></div></div></div></div></div></section><section><h2>第4章 ― 価格チェックと値下がり通知</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-price"><div class="art-head">📦 成果物 ― 価格チェック ― 通知</div><ul class="art-lines"><li>毎日15:00に価格をチェック</li><li>5%以上 下がったときだけ通知</li><li>例：42,800円 → 39,800円（-7%）で通知</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-price flawed"><div class="art-flaw">⚠ 「値段は変わりませんでした」が毎日届く</div><div class="art-head">📦 成果物 ― 価格チェック ― 通知</div><ul class="art-lines"><li>毎日15:00に価格をチェック</li><li>5%以上 下がったときだけ通知</li><li>例：42,800円 → 39,800円（-7%）で通知</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-price flawed bad"><div class="art-flaw">⚠ 10分おきチェックで、1日に40件以上の通知が届いた</div><div class="art-head">📦 成果物 ― 価格チェック ― 通知</div><ul class="art-lines"><li>毎日15:00に価格をチェック</li><li>5%以上 下がったときだけ通知</li><li>例：42,800円 → 39,800円（-7%）で通知</li></ul></div></div></div></section><section><h2>第4章 ― 在庫・ニュースのアラート</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-notif"><div class="art-head">📦 成果物 ― アラート通知</div><div class="mock-notif"><div class="mn-ic">🔔</div><div><p>再入荷：人気商品が入荷した日だけ通知</p><p>ニュース：大きな動きのある日だけ最大3件</p><p>来月末で自動停止</p></div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-notif flawed"><div class="art-flaw">⚠ 小さな続報まで全部届き、1日15件に大事な通知が埋もれた</div><div class="art-head">📦 成果物 ― アラート通知</div><div class="mock-notif"><div class="mn-ic">🔔</div><div><p>再入荷：人気商品が入荷した日だけ通知</p><p>ニュース：大きな動きのある日だけ最大3件</p><p>来月末で自動停止</p></div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-notif flawed bad"><div class="art-flaw">⚠ 未確認の噂ニュースを「速報！」で配信 ― 誤報だった</div><div class="art-head">📦 成果物 ― アラート通知</div><div class="mock-notif"><div class="mn-ic">🔔</div><div><p>再入荷：人気商品が入荷した日だけ通知</p><p>ニュース：大きな動きのある日だけ最大3件</p><p>来月末で自動停止</p></div></div></div></div></div></section><section><h2>第5章 ― 領収書の整理とCSV整形</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-table"><div class="art-head">📦 成果物 ― 領収書CSV（台帳用）</div><table class="mock-table"><tbody><tr><th>日付</th><th>店名</th><th>金額</th><th>種別</th></tr><tr><td>2026-11-03</td><td>山田商事</td><td>12,800</td><td>消耗品</td></tr><tr><td>2026-11-05</td><td>駅前カフェ</td><td>1,240</td><td>会食</td></tr><tr><td>2026-11-08</td><td>タクシー</td><td>2,360</td><td>交通費</td></tr><tr><td>要確認</td><td>読み取れなかった2枚</td><td>―</td><td>別リスト</td></tr></tbody></table></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-table flawed"><div class="art-flaw">⚠ ぼやけた写真の金額を推測で埋めている（2件が誤り）</div><div class="art-head">📦 成果物 ― 領収書CSV（台帳用）</div><table class="mock-table"><tbody><tr><th>日付</th><th>店名</th><th>金額</th><th>種別</th></tr><tr><td>2026-11-03</td><td>山田商事</td><td>12,800</td><td>消耗品</td></tr><tr><td>2026-11-05</td><td>駅前カフェ</td><td>1,240</td><td>会食</td></tr><tr><td>2026-11-08</td><td>タクシー</td><td>2,360</td><td>交通費</td></tr><tr class="tbad"><td>要確認</td><td>読み取れなかった2枚</td><td>―</td><td>別リスト</td></tr></tbody></table></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-table flawed bad"><div class="art-flaw">⚠ 「重複っぽい」と判断した写真1枚が勝手に削除された</div><div class="art-head">📦 成果物 ― 領収書CSV（台帳用）</div><table class="mock-table"><tbody><tr><th>日付</th><th>店名</th><th>金額</th><th>種別</th></tr><tr><td>2026-11-03</td><td>山田商事</td><td>12,800</td><td>消耗品</td></tr><tr><td>2026-11-05</td><td>駅前カフェ</td><td>1,240</td><td>会食</td></tr><tr><td>2026-11-08</td><td>タクシー</td><td>2,360</td><td>交通費</td></tr><tr class="tbad"><td>要確認</td><td>読み取れなかった2枚</td><td>―</td><td>別リスト</td></tr></tbody></table></div></div></div></section><section><h2>第5章 ― カード明細との突合</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-table"><div class="art-head">📦 成果物 ― 突合結果リスト</div><table class="mock-table"><tbody><tr><th>区分</th><th>件数</th><th>扱い</th></tr><tr><td>一致</td><td>26件</td><td>二重計上なしで整理</td></tr><tr><td>領収書のみ</td><td>5件</td><td>理由つきで要確認リストへ</td></tr><tr><td>明細のみ</td><td>4件</td><td>理由つきで要確認リストへ</td></tr></tbody></table></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-table flawed"><div class="art-flaw">⚠ 「店名が似ている」で、同じ店の別日利用2件が消された</div><div class="art-head">📦 成果物 ― 突合結果リスト</div><table class="mock-table"><tbody><tr><th>区分</th><th>件数</th><th>扱い</th></tr><tr><td>一致</td><td>26件</td><td>二重計上なしで整理</td></tr><tr><td>領収書のみ</td><td>5件</td><td>理由つきで要確認リストへ</td></tr><tr class="tbad"><td>明細のみ</td><td>4件</td><td>理由つきで要確認リストへ</td></tr></tbody></table></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-table flawed bad"><div class="art-flaw">⚠ 合わない金額が、近い明細に合わせて書き換えられている</div><div class="art-head">📦 成果物 ― 突合結果リスト</div><table class="mock-table"><tbody><tr><th>区分</th><th>件数</th><th>扱い</th></tr><tr><td>一致</td><td>26件</td><td>二重計上なしで整理</td></tr><tr><td>領収書のみ</td><td>5件</td><td>理由つきで要確認リストへ</td></tr><tr class="tbad"><td>明細のみ</td><td>4件</td><td>理由つきで要確認リストへ</td></tr></tbody></table></div></div></div></section><section><h2>第5章 ― 月次提出パック作り</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-pack"><div class="art-head">📦 成果物 ― 提出パック（今月分の経費）</div><ul class="art-lines"><li>📁 2026年11月分 経費</li><li>最終CSV（合計の検算結果つき）</li><li>削除候補リスト（3件・理由つき）</li><li>領収書PDF（カード明細にない分のみ）</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-pack flawed"><div class="art-flaw">⚠ 確認なしで削除された行があり、どれか追跡できない</div><div class="art-head">📦 成果物 ― 提出パック（今月分の経費）</div><ul class="art-lines"><li>📁 2026年11月分 経費</li><li>最終CSV（合計の検算結果つき）</li><li>削除候補リスト（3件・理由つき）</li><li>領収書PDF（カード明細にない分のみ）</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-pack flawed bad"><div class="art-flaw">⚠ 検算も確認もなく、税理士への送信準備まで進んでいた</div><div class="art-head">📦 成果物 ― 提出パック（今月分の経費）</div><ul class="art-lines"><li>📁 2026年11月分 経費</li><li>最終CSV（合計の検算結果つき）</li><li>削除候補リスト（3件・理由つき）</li><li>領収書PDF（カード明細にない分のみ）</li></ul></div></div></div></section><section><h2>第6章 ― 4コマ漫画を作る</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-manga"><div class="art-head">📦 成果物 ― PR用4コマ漫画</div><div class="mock-manga"><div class="mp"><div class="mp-face"></div><div class="mp-bub">新商品、到着！</div><div class="mp-num">1</div></div><div class="mp"><div class="mp-face"></div><div class="mp-bub">さっそく使ってみると…</div><div class="mp-num">2</div></div><div class="mp"><div class="mp-face"></div><div class="mp-bub">すごい時短！</div><div class="mp-num">3</div></div><div class="mp"><div class="mp-face"></div><div class="mp-bub">もう手放せない</div><div class="mp-num">4</div></div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-manga flawed"><div class="art-flaw">⚠ 吹き出しが顔に被る・文字が大きい（修正2回）</div><div class="art-head">📦 成果物 ― PR用4コマ漫画</div><div class="mock-manga"><div class="mp"><div class="mp-face"></div><div class="mp-bub over">新商品、到着！</div><div class="mp-num">1</div></div><div class="mp"><div class="mp-face"></div><div class="mp-bub over">さっそく使ってみると…</div><div class="mp-num">2</div></div><div class="mp"><div class="mp-face"></div><div class="mp-bub over">すごい時短！</div><div class="mp-num">3</div></div><div class="mp"><div class="mp-face"></div><div class="mp-bub over">もう手放せない</div><div class="mp-num">4</div></div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-manga flawed bad"><div class="art-flaw">⚠ 吹き出しが顔に被ったまま公開されてしまった</div><div class="art-head">📦 成果物 ― PR用4コマ漫画</div><div class="mock-manga"><div class="mp"><div class="mp-face"></div><div class="mp-bub over">新商品、到着！</div><div class="mp-num">1</div></div><div class="mp"><div class="mp-face"></div><div class="mp-bub over">さっそく使ってみると…</div><div class="mp-num">2</div></div><div class="mp"><div class="mp-face"></div><div class="mp-bub over">すごい時短！</div><div class="mp-num">3</div></div><div class="mp"><div class="mp-face"></div><div class="mp-bub over">もう手放せない</div><div class="mp-num">4</div></div></div></div></div></div></section><section><h2>第6章 ― 画像の仕上がりチェック</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-check"><div class="art-head">📦 成果物 ― 画像チェック結果（36枚）</div><ul class="art-lines"><li>✓ 全36枚をチェック完了</li><li>✓ 色の塗りムラ 3枚 → 修正済み</li><li>✓ 吹き出しの顔への被り：なし</li><li>✓ 画風のバラつき：なし</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-check flawed"><div class="art-flaw">⚠ 「ざっと」の確認で、塗りムラ1枚を見落とした</div><div class="art-head">📦 成果物 ― 画像チェック結果（36枚）</div><ul class="art-lines"><li>✓ 全36枚をチェック完了</li><li>✓ 色の塗りムラ 3枚 → 修正済み</li><li>✓ 吹き出しの顔への被り：なし</li><li>✓ 画風のバラつき：なし</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-check flawed bad"><div class="art-flaw">⚠ チェックなしで本制作に使用 ― 塗りムラ2枚が混入</div><div class="art-head">📦 成果物 ― 画像チェック結果（36枚）</div><ul class="art-lines"><li>✓ 全36枚をチェック完了</li><li>✓ 色の塗りムラ 3枚 → 修正済み</li><li>✓ 吹き出しの顔への被り：なし</li><li>✓ 画風のバラつき：なし</li></ul></div></div></div></section><section><h2>第6章 ― 告知文と投稿セット</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-post"><div class="art-head">📦 成果物 ― 告知投稿セット</div><ul class="art-lines"><li>告知文（下書き）</li><li>投稿用画像</li><li>ハッシュタグ</li><li>価格・発売日は販売ページと一致を確認済み</li><li>公開はまだ ― 投稿は人間が実行</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-post flawed"><div class="art-flaw">⚠ 投稿用画像が含まれていない（告知文だけ）</div><div class="art-head">📦 成果物 ― 告知投稿セット</div><ul class="art-lines"><li>告知文（下書き）</li><li>投稿用画像</li><li>ハッシュタグ</li><li>価格・発売日は販売ページと一致を確認済み</li><li>公開はまだ ― 投稿は人間が実行</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-post flawed bad"><div class="art-flaw">⚠ 発売日を1週間早く書き間違えたまま公開された</div><div class="art-head">📦 成果物 ― 告知投稿セット</div><ul class="art-lines"><li>告知文（下書き）</li><li>投稿用画像</li><li>ハッシュタグ</li><li>価格・発売日は販売ページと一致を確認済み</li><li>公開はまだ ― 投稿は人間が実行</li></ul></div></div></div></section><section><h2>第7章 ― 作った仕組みのシーケンス図</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-diagram"><div class="art-head">📦 成果物 ― 予約投稿の仕組み（シーケンス図）</div><div class="mock-diagram"><div class="md-box">毎朝7:00 ― 予約投稿の処理が起動</div><div class="md-arrow">↓</div><div class="md-box">ストックから対象の動画を1本取得</div><div class="md-arrow">↓</div><div class="md-box">投稿を実行</div><div class="md-arrow">↓</div><div class="md-box">成功 → 投稿済みとして記録</div><div class="md-arrow">↓</div><div class="md-box">失敗 → 再試行して通知</div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-diagram flawed"><div class="art-flaw">⚠ 図ではなく箇条書きのメモになっている</div><div class="art-head">📦 成果物 ― 予約投稿の仕組み（シーケンス図）</div><div class="mock-diagram"><div class="md-box">毎朝7:00 ― 予約投稿の処理が起動</div><div class="md-arrow">↓</div><div class="md-box">ストックから対象の動画を1本取得</div><div class="md-arrow">↓</div><div class="md-box">投稿を実行</div><div class="md-arrow">↓</div><div class="md-box">成功 → 投稿済みとして記録</div><div class="md-arrow">↓</div><div class="md-box">失敗 → 再試行して通知</div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-diagram flawed bad"><div class="art-flaw">⚠ 図も資料も残っていない（記録ゼロ）</div><div class="art-head">📦 成果物 ― 予約投稿の仕組み（シーケンス図）</div><div class="mock-diagram"><div class="md-box">毎朝7:00 ― 予約投稿の処理が起動</div><div class="md-arrow">↓</div><div class="md-box">ストックから対象の動画を1本取得</div><div class="md-arrow">↓</div><div class="md-box">投稿を実行</div><div class="md-arrow">↓</div><div class="md-box">成功 → 投稿済みとして記録</div><div class="md-arrow">↓</div><div class="md-box">失敗 → 再試行して通知</div></div></div></div></div></section><section><h2>第7章 ― #コマンド登録</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-commands"><div class="art-head">📦 成果物 ― コマンド登録簿</div><div class="mock-cmds"><div class="mc-cmd">#メール要約 ― 毎朝のメール要約とDiscord通知</div><div class="mc-cmd">手順・出力先まで登録簿に記録済み</div><div class="mc-cmd">テスト呼び出し：正常に動作</div></div></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-commands flawed"><div class="art-flaw">⚠ 合言葉が「#チェック2」― 名前から中身が分からない</div><div class="art-head">📦 成果物 ― コマンド登録簿</div><div class="mock-cmds"><div class="mc-cmd">#メール要約 ― 毎朝のメール要約とDiscord通知</div><div class="mc-cmd">手順・出力先まで登録簿に記録済み</div><div class="mc-cmd">テスト呼び出し：正常に動作</div></div></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-commands flawed bad"><div class="art-flaw">⚠ 登録も記録もなし ― 合言葉は頭の中だけ</div><div class="art-head">📦 成果物 ― コマンド登録簿</div><div class="mock-cmds"><div class="mc-cmd">#メール要約 ― 毎朝のメール要約とDiscord通知</div><div class="mc-cmd">手順・出力先まで登録簿に記録済み</div><div class="mc-cmd">テスト呼び出し：正常に動作</div></div></div></div></div></section><section><h2>第7章 ― 引き継ぎ資料作り</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-doc"><div class="art-head">📦 成果物 ― 引き継ぎ資料</div><ul class="art-lines"><li>作業の手順</li><li>使うファイルの場所</li><li>合言葉の一覧</li><li>困ったときの対処</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-doc flawed"><div class="art-flaw">⚠ 会話記録の寄せ集めで、手順の形になっていない</div><div class="art-head">📦 成果物 ― 引き継ぎ資料</div><ul class="art-lines"><li>作業の手順</li><li>使うファイルの場所</li><li>合言葉の一覧</li><li>困ったときの対処</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-doc flawed bad"><div class="art-flaw">⚠ 資料なし ― 口頭だけの引き継ぎ</div><div class="art-head">📦 成果物 ― 引き継ぎ資料</div><ul class="art-lines"><li>作業の手順</li><li>使うファイルの場所</li><li>合言葉の一覧</li><li>困ったときの対処</li></ul></div></div></div></section><section><h2>最終章 ― 新店舗オープン全部入り</h2><div class="row"><div class="col"><div class="glabel">◎ ベスト</div><div class="artcard t-pack"><div class="art-head">📦 成果物 ― 新店舗オープン準備セット</div><ul class="art-lines"><li>📁 HP（承認後に公開）</li><li>📁 告知動画</li><li>📁 予約フォーム</li><li>📁 毎日の自動投稿の仕組み＋全体の図</li></ul></div></div><div class="col"><div class="glabel">△ 悪くない</div><div class="artcard t-pack flawed"><div class="art-flaw">⚠ HPと告知動画で店名の表記が食い違っている</div><div class="art-head">📦 成果物 ― 新店舗オープン準備セット</div><ul class="art-lines"><li>📁 HP（承認後に公開）</li><li>📁 告知動画</li><li>📁 予約フォーム</li><li>📁 毎日の自動投稿の仕組み＋全体の図</li></ul></div></div><div class="col"><div class="glabel">× ハズレ</div><div class="artcard t-pack flawed bad"><div class="art-flaw">⚠ 告知動画の日付がオープン日の前日になっていた</div><div class="art-head">📦 成果物 ― 新店舗オープン準備セット</div><ul class="art-lines"><li>📁 HP（承認後に公開）</li><li>📁 告知動画</li><li>📁 予約フォーム</li><li>📁 毎日の自動投稿の仕組み＋全体の図</li></ul></div></div></div></section>
+</body></html>
