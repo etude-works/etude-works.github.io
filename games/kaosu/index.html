@@ -161,8 +161,9 @@
       .menu .row3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
       .menu .small{ font-size:13px; padding:6px; min-height:38px; }
       #title-credit{ color:#c6cfee; font-size:12.5px; letter-spacing:.14em; text-align:center; text-shadow:0 1px 5px #000; }
+      /* クリア回数：下部の「人間は、何もしていない。」と並べる淡々とした一文（「なんと」は入れない） */
+      #title-clear{ color:#c6cfee; font-size:12.5px; letter-spacing:.14em; text-align:center; text-shadow:0 1px 5px #000; margin-top:2px; }
       /* クレジットはタイトルに直接並べず、小さなリンクから開くモーダルに収める（共通ルール） */
-
       /* PWA install button (v1.01) */
       #installBtn{ width:min(340px,92%); font:inherit; font-weight:700; color:var(--ink); background:var(--panel); border:1px solid var(--accent); border-radius:12px; padding:9px 14px; cursor:pointer; box-shadow:var(--card-shadow); min-height:42px; }
       #iosInstallTip{ width:min(340px,92%); font-size:13px; line-height:1.8; color:#dbe4ff; background:rgba(10,12,26,.85); border:1px solid var(--line); border-radius:12px; padding:12px 16px; text-align:left; }
@@ -181,7 +182,7 @@
       .cred-sec p small{ color:var(--ink-dim); }
       .cred-list{ margin:0; padding:0; list-style:none; font-size:13.5px; line-height:1.85; }
       .cred-list .cred-where{ color:var(--ink-dim); font-size:12px; margin-right:6px; }
-      /* テストプレイ回数スタンプ：題字の下に大きく掲示する売り文句。
+      /* クリア回数スタンプ：題字の下に大きく掲示する売り文句。
          検証文言はスタンプ外の注記ではなく、枠内のサブ行として収める */
       #title-stamp{ display:flex; flex-direction:column; align-items:center; margin-top:2px; }
       #title-stamp .stamp-box{
@@ -480,7 +481,7 @@
           <h1 id="title-main"><span class="tc tc-gold">～</span><span class="tc tc-pink">カ</span><span class="tc tc-red">オ</span><span class="tc tc-purple">ス</span><span class="tc tc-blue gl gl-a" data-t="の">の</span><span class="tc tc-green gl gl-b" data-t="予">予</span><span class="tc tc-orange gl gl-c" data-t="感">感</span><span class="tc tc-gold">～</span></h1>
           <div id="title-hook">ジャンルが毎日変わる。遊び方も、毎日変わる。</div>
           <div id="title-stamp">
-            <div class="stamp-box"><span class="stamp-l1">この作者のテストプレイは、</span><span class="stamp-l2">なんと<span class="stamp-num">1回</span></span><span class="stamp-sub">※検証はAIが全ルート・全エンディングをテスト済み</span></div>
+            <div class="stamp-box"><span class="stamp-l1">この作者のクリア回数は、</span><span class="stamp-l2">なんと<span class="stamp-num">0回</span></span><span class="stamp-sub">※検証はAIが全ルート・全エンディングをテスト済み</span></div>
           </div>
           <div id="title-tag">――本気版（完全版）</div>
           <nav class="menu" id="mainmenu">
@@ -526,6 +527,7 @@
 </script>
           <button type="button" id="btn-credit">クレジット</button>
           <div id="title-credit">人間は、何もしていない。</div>
+          <div id="title-clear">クリア回数：0回</div>
         </div>
       </section>
 
@@ -682,6 +684,8 @@
           </div>
         </div>
       </div>
+      <!-- Debug modal -->
+      
       <!-- Credit modal -->
       <div class="modal" id="modal-credit">
         <div class="mbox">

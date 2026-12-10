@@ -1,7 +1,7 @@
 /* カオスの予感 Service Worker v1.00
    方針: 画面(HTML)はネットワーク優先、その他の素材はキャッシュ優先。
    新しいSWは即時有効化し、旧キャッシュを削除する。 */
-const CACHE = 'kaosu-v1.01';
+const CACHE = 'kaosu-v1.02';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
