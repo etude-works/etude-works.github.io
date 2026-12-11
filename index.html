@@ -7,231 +7,598 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>etude工房 | AI制作</title>
 <style>
-  :root{--bg:#f2f7ff;--panel:#ffffff;--line:#c9dcf5;--text:#16324f;--sub:#5b7a99;--accent:#0097c4}
+  :root{
+    --bg:#f2f7ff; --panel:#ffffff; --line:#c9dcf5;
+    --text:#16324f; --sub:#4d6c8a; --accent:#0097c4; --accent-deep:#00779e;
+    --sale:#e03131; --soon-bg:#ffb52e; --soon-text:#5c4300; --dev:#5a6b80;
+    --hover-bg:#e3f2fb; --btn-hover-bg:#eef7fd; --declare-text:#0b5f7c;
+    --ease-out:cubic-bezier(.16,1,.3,1);
+    --dur-quick:160ms; --dur-standard:650ms; --dur-slow:700ms;
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7}
+  html,body{overflow-x:clip}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
   .wrap{max-width:820px;margin:0 auto;padding:14px 20px 64px}
-  header{text-align:center;padding:4px 0 8px}
-  h1{font-size:2em;margin:0;letter-spacing:.08em}
-  .tag{color:var(--sub);margin-top:6px}
-  section{margin-top:26px}
-  h2{font-size:1.05em;letter-spacing:.18em;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:8px}
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:560px){.cards{grid-template-columns:1fr}.ctarow{flex-direction:column}.wrap{padding-left:14px;padding-right:14px}}
-  .card{background:#ffffff;border:1px solid var(--line);border-radius:4px;padding:18px;overflow:hidden;box-shadow:0 0 18px rgba(0,229,255,.08)}
-  .card img{width:100%;border-radius:10px;display:block;margin-bottom:12px}
-  .card h3{margin:0 0 6px;font-size:1.05em}
-  .card p{margin:0;color:var(--sub);font-size:.92em}
-  .btn{display:block;text-align:center;background:#ffffff;border:1px solid var(--accent);border-radius:4px;padding:14px;margin-top:12px;color:var(--text);text-decoration:none;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-  .btn:hover{border-color:var(--accent)}
-  .btn.main{background:linear-gradient(90deg,#00a8cc,#006d94);color:#fff;font-weight:bold;border:none;box-shadow:0 4px 16px rgba(0,120,200,.25)}
-  .btn.main:hover{background:linear-gradient(90deg,#0097c4,#005f7f)}
-  .btn:focus-visible,.tabbar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  footer{margin-top:56px;text-align:center;color:var(--sub);font-size:.85em}
-  footer a{color:var(--sub)}
-  .sample-thumb{width:100%;height:120px;object-fit:cover;object-position:top;border-radius:8px;cursor:pointer;margin-top:10px;border:1px solid var(--line)}
-  .sample-thumb:hover{opacity:.85}
-  .sample-thumb.yt{height:auto;aspect-ratio:16/9}
-  .sample-thumb.full{height:auto;object-fit:contain}
-  .sample-cap{font-size:.8em;color:var(--sub);margin-top:4px}
-  .game-shot{width:100%;aspect-ratio:640/661;object-fit:cover;border-radius:10px;display:block;margin-bottom:12px;cursor:pointer}
-  .cards .card{display:flex;flex-direction:column}
-  .game-card p{margin-bottom:12px}
-  .game-card .btn{margin-top:auto}
-  .yui-wide{grid-column:1/-1}
-  .yui-flex{display:flex;gap:16px}
-  .swap{position:relative;display:block;width:48%;align-self:center;flex:none}
-  .swap img{width:100%;margin-bottom:0;display:block}
-  .swap .demon{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
-  .swap.on .demon{opacity:1}
-  @media(max-width:560px){.yui-flex{flex-direction:column}.swap{width:100%}}
-.group-head{grid-column:1/-1;text-align:center;font-size:1.08em;font-weight:600;letter-spacing:.22em;color:#102a3c;margin:22px 0 2px}
-  .group-head span{color:#0097c4}
-  .series-intro{grid-column:1/-1;text-align:center;color:#5a6b80;margin:0 0 4px}
-  .wide-card{grid-column:1/-1}
-  .card img.wide-shot{width:48%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;align-self:center;flex:none;cursor:pointer}
-  .card img.wide-shot.r169{aspect-ratio:16/9}
-  .trial{margin-top:14px;border-top:1px dashed #cfe3ee;padding-top:12px}
-  .trial h4{margin:0 0 6px}
-  .yui-small{padding:13px 18px}
-  .yui-small p{font-size:.87em}
-  .yui-small .swap{width:37%}
-  .free-grid{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-  @media(max-width:560px){.card img.wide-shot{width:100%}.yui-small .swap{width:100%}.free-grid{grid-template-columns:1fr}}
-.free-grid .card{display:flex;flex-direction:column}
-  .free-grid .btn{margin-top:auto}
-  .free-grid .game-shot{aspect-ratio:4/3}
-  .free-desc{min-height:5.6em}
-  .free-badge{display:inline-block;background:#0097c4;color:#fff;font-size:.72em;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
-  .sale-badge{display:inline-block;background:#e03131;color:#fff;font-size:.72em;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
-  .soon-badge{display:inline-block;background:#ffb52e;color:#5c4300;font-size:.72em;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}.dev-badge{display:inline-block;background:#5a6b80;color:#fff;font-size:.72em;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
-  .series-shot{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;margin-bottom:12px;cursor:pointer}
-  .series-name{font-size:.85em;color:#0097c4;font-weight:700;margin-bottom:2px}
 
-  .video-media{display:flex;gap:12px;height:340px}
-  .card img.video-banner{flex:1 1 auto;min-width:0;width:auto;height:100%;object-fit:cover;border-radius:8px;margin-bottom:0}
-  .video-embed{flex:0 0 191px;width:191px;height:340px}
-  .video-embed iframe{display:block;width:100%;height:100%;border:0;border-radius:8px}
-  @media(max-width:560px){.video-media{height:280px;gap:8px}.video-embed{flex-basis:158px;width:158px;height:280px}}
+  /* ---------- header ---------- */
+  .logo-banner{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1024,#1c2b4a);padding:12px 10px 10px;text-align:center}
+  .logo-banner::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:38%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.34),transparent);transform:translateX(-230%) skewX(-18deg);pointer-events:none;animation:logoShine 1.2s var(--ease-out) 250ms both}
+  @keyframes logoShine{to{transform:translateX(350%) skewX(-18deg)}}
+  .logo-banner img{width:min(320px,72vw);display:block;margin:0 auto}
+  .head-wrap{padding-top:2px;padding-bottom:2px}
+  .shop-name{text-align:center;margin:6px 0 2px;color:#17395e;font-size:1em;font-weight:400}
+  .shop-name .latin{font-family:'Playfair Display',serif;font-weight:700;font-size:18px}
+  .shop-name .latin-wide{font-family:'Playfair Display',serif;font-weight:700;font-size:18px;letter-spacing:.22em}
+  .shop-name .kanji{font-family:'Zen Old Mincho',serif;font-weight:900;font-size:17px;letter-spacing:.3em}
+  @media(max-width:560px){.logo-banner img{width:min(200px,72vw)}}
 
+  /* ---------- tab bar ---------- */
   .tabbar-outer{position:sticky;top:0;z-index:60;background:var(--bg);box-shadow:0 4px 14px rgba(20,60,110,.12);padding:4px 0}
   .tabbar-outer .wrap{padding-top:0;padding-bottom:0;padding-left:12px;padding-right:12px}
-  .logo-banner{background:linear-gradient(135deg,#0a1024,#1c2b4a);padding:12px 10px 10px;text-align:center}
-  .logo-banner img{width:min(320px,72vw);display:block;margin:0 auto}
-  @media(max-width:560px){.logo-banner img{width:min(200px,72vw)}}
-  .head-wrap{padding-top:2px;padding-bottom:2px}
-  .shop-name{text-align:center;margin:6px 0 2px;color:#17395e}
-  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:0}
-  .tabbar button{min-width:0;padding:7px 2px;white-space:nowrap;background:#ffffff;border:1px solid var(--accent);color:var(--text);font:inherit;font-size:.9em;font-weight:700;letter-spacing:.08em;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
-  .tabbar button[aria-selected="true"]{background:var(--accent);color:#ffffff}
+  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .tabbar label{display:block;text-align:center;min-width:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;padding:7px 2px;white-space:nowrap;background:#ffffff;border:1px solid var(--accent);color:var(--text);font:inherit;font-size:.9em;font-weight:700;letter-spacing:.08em;cursor:pointer;position:relative;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));transition:transform 160ms var(--ease-out)}
+  @media(hover:hover) and (pointer:fine){.tabbar label:hover{background:var(--hover-bg);transform:translateY(-1px)}}
+  .tabbar label:active{transform:scale(.94);transition-duration:70ms}
+    @media(max-width:560px){
+    .tabbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .tabbar label{padding:9px 2px;font-size:.85em;letter-spacing:.04em}
+    .tabbar-outer .wrap{padding-left:10px;padding-right:10px}
+    .wrap{padding-left:14px;padding-right:14px}
+  }
+
+
+  /* CSS-only tabs: works even if inline handlers/scripts are blocked in preview */
+  .tab-input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .tabpanel{display:none}
+  #tab-game:checked~.wrap #panel-game,#tab-video:checked~.wrap #panel-video,
+  #tab-manga:checked~.wrap #panel-manga,#tab-material:checked~.wrap #panel-material,
+  #tab-note:checked~.wrap #panel-note,#tab-request:checked~.wrap #panel-request{display:block}
+  #tab-game:checked~.tabbar-outer label[for="tab-game"],#tab-video:checked~.tabbar-outer label[for="tab-video"],
+  #tab-manga:checked~.tabbar-outer label[for="tab-manga"],#tab-material:checked~.tabbar-outer label[for="tab-material"],
+  #tab-note:checked~.tabbar-outer label[for="tab-note"],#tab-request:checked~.tabbar-outer label[for="tab-request"]{background:var(--accent);color:#ffffff;z-index:1;animation:tabPop 300ms cubic-bezier(.34,1.56,.64,1)}
+  #tab-game:focus-visible~.tabbar-outer label[for="tab-game"],#tab-video:focus-visible~.tabbar-outer label[for="tab-video"],
+  #tab-manga:focus-visible~.tabbar-outer label[for="tab-manga"],#tab-material:focus-visible~.tabbar-outer label[for="tab-material"],
+  #tab-note:focus-visible~.tabbar-outer label[for="tab-note"],#tab-request:focus-visible~.tabbar-outer label[for="tab-request"]{outline:3px solid var(--accent);outline-offset:2px}
+  /* ---------- motion toggle (動き ON/OFF) ---------- */
+  .motion-input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .motion-row{display:flex;justify-content:center;margin-top:10px}
+  .motion-toggle{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;background:transparent;border:1px solid transparent;border-radius:999px;color:var(--sub);font-size:.78em;font-weight:400;letter-spacing:.04em;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;opacity:.85}
+  .motion-track{position:relative;flex:none;width:28px;height:16px;border-radius:999px;background:var(--line);transition:background 200ms var(--ease-out)}
+  .motion-thumb{position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:999px;background:#ffffff;box-shadow:0 1px 3px rgba(22,50,79,.35);transition:transform 200ms var(--ease-out)}
+  .motion-state{min-width:2.2em;text-align:left;color:var(--accent-deep)}
+  .motion-state .state-off{display:none}
+  body:has(#motion-toggle:checked) .motion-track{background:linear-gradient(90deg,#00a8cc,#006d94)}
+  body:has(#motion-toggle:checked) .motion-thumb{transform:translateX(12px)}
+  body:has(#motion-toggle:not(:checked)) .motion-state{color:var(--sub)}
+  body:has(#motion-toggle:not(:checked)) .motion-state .state-on{display:none}
+  body:has(#motion-toggle:not(:checked)) .motion-state .state-off{display:inline}
+  body:has(#motion-toggle:focus-visible) .motion-toggle{outline:3px solid var(--accent);outline-offset:2px}
+  @media(hover:hover) and (pointer:fine){.motion-toggle:hover{opacity:1;color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px}}
+
+  /* 動きOFF: 移動・拡大・シャイン・ポップを止め、静的表示にする（情報は全部見える）。
+     初期状態はOSのreduced-motion設定に関係なくON（強制ON）。
+     フッターの切替でOFFにした人の選択だけ、保存されて次回も尊重される。 */
+  body:has(#motion-toggle:not(:checked)) .tabpanel .card,
+  body:has(#motion-toggle:not(:checked)) .tabpanel .section-head,
+  body:has(#motion-toggle:not(:checked)) .tabpanel .section-head::after,
+  body:has(#motion-toggle:not(:checked)) .tabbar label,
+  body:has(#motion-toggle:not(:checked)) .logo-banner::after{animation:none !important}
+  body:has(#motion-toggle:not(:checked)) .btn,
+  body:has(#motion-toggle:not(:checked)) .btn.main::after,
+  body:has(#motion-toggle:not(:checked)) .tabbar label,
+  body:has(#motion-toggle:not(:checked)) .zoomable,
+  body:has(#motion-toggle:not(:checked)) .card,
+  body:has(#motion-toggle:not(:checked)) .swap .demon,
+  body:has(#motion-toggle:not(:checked)) #lb,
+  body:has(#motion-toggle:not(:checked)) #lb img{transition:none !important}
+  body:has(#motion-toggle:not(:checked)) .btn:hover,
+  body:has(#motion-toggle:not(:checked)) .btn:active,
+  body:has(#motion-toggle:not(:checked)) .btn.main:hover::after,
+  body:has(#motion-toggle:not(:checked)) .tabbar label:hover,
+  body:has(#motion-toggle:not(:checked)) .tabbar label:active,
+  body:has(#motion-toggle:not(:checked)) .zoomable:hover,
+  body:has(#motion-toggle:not(:checked)) .card:hover,
+  body:has(#motion-toggle:not(:checked)) #lb img{transform:none !important}
+  body:has(#motion-toggle:not(:checked)) .swap .demon{opacity:0 !important}
+
+  /* ---------- sections & cards ---------- */
   .tabpanel{margin-top:10px}
-  @media(max-width:560px){.tabbar{grid-template-columns:repeat(3,1fr)}.tabbar button{padding:7px 2px;font-size:.85em;letter-spacing:.04em}.tabbar-outer .wrap{padding-left:10px;padding-right:10px}}
-  .section-head{font-size:1.05em;letter-spacing:.18em;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:8px;margin:0 0 14px;text-align:left;font-weight:700}
-  .cards .section-head{grid-column:1/-1;margin-top:18px}
-  .cards .section-head:first-child{margin-top:0}
-  .manga-samples{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-  .manga-samples img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:8px;margin-bottom:0}
+  .section-head{position:relative;font-size:1.08em;letter-spacing:.22em;color:var(--accent-deep);border-bottom:2px solid var(--line);padding-bottom:10px;margin:0 0 16px;font-weight:700}
+  .section-head::after{content:"";position:absolute;left:0;bottom:-2px;width:56px;height:2px;background:var(--accent);transform-origin:left center}
+  .cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .cards .section-head{grid-column:1/-1;margin-top:26px}
+  .cards .section-head:first-child{margin-top:6px}
+  .series-intro{grid-column:1/-1;text-align:center;color:var(--sub);margin:-4px 0 2px}
+  @media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;overflow:hidden;box-shadow:0 1px 2px rgba(22,50,79,.04),0 10px 26px rgba(0,151,196,.07);transition:transform 320ms var(--ease-out)}
+  @media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-6px);box-shadow:0 4px 8px rgba(22,50,79,.08),0 22px 44px rgba(0,151,196,.20)}}
+  .cards .card{display:flex;flex-direction:column}
+  .card h3{margin:0 0 10px;font-size:1.13em;line-height:1.45;letter-spacing:.01em}
+  .card p{margin:0 0 10px;color:var(--sub);font-size:.94em}
+  .card p:last-child{margin-bottom:0}
+  .series-name{font-size:.85em;color:var(--accent-deep);font-weight:700;margin:0 0 4px}
+  .meta{border-top:1px dashed var(--line);padding-top:10px;margin-top:2px;font-size:.86em;color:var(--sub);line-height:1.65}
+  .meta span{display:block}
+  .note{font-size:.82em;color:var(--sub);margin-top:10px}
+  .wide-card{grid-column:1/-1}
+
+  /* wide card: title / image / body / meta / actions (mobile reads in that order) */
+  .wide-layout{display:grid;grid-template-columns:minmax(0,1fr) 46%;column-gap:20px;align-items:start;
+    grid-template-areas:"kicker image" "title image" "body image" "meta image" "actions image" "note image"}
+  .wide-layout.img-left{grid-template-columns:34% minmax(0,1fr);
+    grid-template-areas:"image kicker" "image title" "image body" "image meta" "image actions" "image note"}
+  .wide-layout .wl-kicker{grid-area:kicker}
+  .wide-layout .wl-title{grid-area:title}
+  .wide-layout .wl-body{grid-area:body}
+  .wide-layout .wl-meta{grid-area:meta}
+  .wide-layout .wl-actions{grid-area:actions}
+  .wide-layout .wl-note{grid-area:note}
+  .wide-layout .wl-image{grid-area:image;align-self:center;width:100%}
+  @media(max-width:560px){
+    .wide-layout,.wide-layout.img-left{grid-template-columns:minmax(0,1fr);
+      grid-template-areas:"kicker" "title" "image" "body" "meta" "actions" "note"}
+    .wide-layout .wl-image{margin:2px 0 14px}
+  }
+
+  /* ---------- images ---------- */
+  .card img{width:100%;border-radius:10px;display:block}
+  .game-shot{aspect-ratio:4/3;object-fit:cover;margin-bottom:14px;cursor:zoom-in}
+  .wide-shot{aspect-ratio:4/3;object-fit:cover;cursor:zoom-in}
+  .wide-shot.r169{aspect-ratio:16/9}
+  .zoomable{transition:transform 450ms var(--ease-out)}
+  @media(hover:hover) and (pointer:fine){.zoomable:hover{position:relative;z-index:1;transform:scale(1.07)}}
+  .swap{position:relative;display:block}
+  .swap img{margin-bottom:0}
+  .swap .demon{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+  .swap.on .demon{opacity:1}
+  .sample-thumb{width:100%;height:120px;object-fit:cover;object-position:top;border-radius:8px;cursor:zoom-in;margin-top:12px;border:1px solid var(--line)}
+  .sample-thumb.yt{height:auto;aspect-ratio:16/9}
+  .sample-thumb.full{height:auto;object-fit:contain}
+  .sample-cap{font-size:.8em;color:var(--sub);margin-top:5px}
+  .manga-samples{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:6px 0 4px}
+  .manga-samples img{height:100%;object-fit:cover;object-position:top;border-radius:8px}
   .manga-samples img:first-child{grid-column:1/-1;aspect-ratio:1080/640}
   .manga-samples img:not(:first-child){aspect-ratio:1080/756}
-  @media(max-width:560px){.manga-samples{grid-template-columns:1fr}}
+  @media(max-width:560px){.manga-samples{grid-template-columns:minmax(0,1fr)}}
   .note-card{padding:26px 28px}
+  .note-card img{margin-bottom:16px}
   .note-card h3{font-size:1.28em}
-  #lb{position:fixed;inset:0;background:rgba(10,15,25,.88);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
-  #lb img{max-width:96%;max-height:92%;border-radius:10px}
 
-  .spec-list{margin:0;padding-left:1.2em;color:var(--sub);font-size:.92em}
+  /* ---------- badges ---------- */
+  .free-badge,.sale-badge,.soon-badge,.dev-badge{display:inline-block;font-size:.64em;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:7px;vertical-align:2px;letter-spacing:.04em;white-space:nowrap}
+  .free-badge{background:var(--accent);color:#fff}
+  .sale-badge{background:var(--sale);color:#fff}
+  .soon-badge{background:var(--soon-bg);color:var(--soon-text)}
+  .dev-badge{background:var(--dev);color:#fff}
+
+  /* ---------- buttons ---------- */
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .actions .btn{flex:1;min-width:140px;margin-top:0;padding-left:8px;padding-right:8px;font-size:.95em}
+  .btn{position:relative;display:block;text-align:center;background:#ffffff;border:1px solid var(--accent);border-radius:4px;padding:13px 14px;margin-top:14px;color:var(--text);text-decoration:none;line-height:1.5;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));transition:transform 220ms var(--ease-out)}
+  .btn.main::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:42%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-230%) skewX(-20deg);pointer-events:none;transition:transform 650ms var(--ease-out)}
+  @media(hover:hover) and (pointer:fine){
+    .btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,120,200,.28);background:var(--btn-hover-bg);transition-duration:140ms}
+    .btn.main:hover{background:linear-gradient(90deg,#00a8cc,#006d94);box-shadow:0 12px 28px rgba(0,120,200,.34)}
+    .btn.main:hover::after{transform:translateX(340%) skewX(-20deg)}
+  }
+  .btn:active{transform:scale(.95);transition-duration:70ms}
+  .btn.main{background:linear-gradient(90deg,#00a8cc,#006d94);color:#fff;font-weight:bold;border:none;box-shadow:0 4px 16px rgba(0,120,200,.25)}
+  .btn:focus-visible,.zoomable:focus-visible,#lb-close:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  /* ---------- free games ---------- */
+  .free-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .free-grid .card{display:flex;flex-direction:column}
+  .free-grid .btn{margin-top:auto}
+  .free-grid .meta{margin-bottom:14px}
+  .free-desc{min-height:5.4em}
+  @media(max-width:560px){.free-grid{grid-template-columns:minmax(0,1fr)}.free-desc{min-height:0}}
+
+  /* ---------- video ---------- */
+  .video-media{display:flex;gap:12px;height:340px;margin-bottom:14px}
+  .card img.video-banner{flex:1 1 auto;min-width:0;width:auto;height:100%;object-fit:cover;border-radius:8px}
+  .video-embed{flex:0 0 191px;width:191px;height:340px}
+  .video-embed iframe{display:block;width:100%;height:100%;border:0;border-radius:8px}
+  .pv-video{width:100%;aspect-ratio:16/9;border-radius:8px;display:block;background:#000;margin-bottom:14px}
+  @media(max-width:560px){.video-media{height:280px;gap:8px}.video-embed{flex-basis:158px;width:158px;height:280px}}
+
+  .spec-list{margin:0 0 10px;padding-left:1.2em;color:var(--sub);font-size:.94em}
   .spec-list li{margin:2px 0}
-  .sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .sample-grid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:0;cursor:pointer;border:1px solid var(--line)}
+  .request-note{color:var(--sub);margin-top:20px}
+  .declare{display:block;max-width:640px;margin:48px auto 0;background:var(--hover-bg);border:1.5px solid var(--accent);color:var(--declare-text);border-radius:999px;padding:9px 18px;font-weight:700;font-size:.95em;text-align:center}
+  footer{margin-top:36px;text-align:center;color:var(--sub);font-size:.85em}
+  footer a{color:var(--sub)}
+
+  /* ---------- lightbox ---------- */
+  #lb{position:fixed;inset:0;background:rgba(10,15,25,.88);display:none;align-items:center;justify-content:center;z-index:99;padding:16px;opacity:0;transition:opacity 250ms var(--ease-out)}
+  #lb.open{display:flex}
+  #lb.shown{opacity:1}
+  #lb img{max-width:96%;max-height:92%;border-radius:10px;opacity:0;transform:scale(.88);transition:opacity 300ms var(--ease-out),transform 400ms cubic-bezier(.34,1.4,.64,1)}
+  #lb.shown img{opacity:1;transform:scale(1)}
+  #lb.closing{transition-duration:175ms}
+  #lb.closing img{transition-duration:245ms;opacity:0;transform:scale(.95)}
+  #lb-close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(10,15,25,.55);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+  #lb-close:hover{background:rgba(10,15,25,.8)}
+
+  /* ---------- motion: CSS-driven tab / card entrance ---------- */
+  @keyframes tabPop{0%{transform:scale(.94)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes cardIn{from{opacity:0;transform:translateY(44px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes headIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes headLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  #tab-game:checked~.wrap #panel-game .card,#tab-video:checked~.wrap #panel-video .card,
+  #tab-manga:checked~.wrap #panel-manga .card,#tab-material:checked~.wrap #panel-material .card,
+  #tab-note:checked~.wrap #panel-note .card,#tab-request:checked~.wrap #panel-request .card{
+    animation:cardIn var(--dur-standard) var(--ease-out) backwards}
+  #tab-game:checked~.wrap #panel-game .section-head,#tab-video:checked~.wrap #panel-video .section-head,
+  #tab-manga:checked~.wrap #panel-manga .section-head,#tab-material:checked~.wrap #panel-material .section-head,
+  #tab-note:checked~.wrap #panel-note .section-head,#tab-request:checked~.wrap #panel-request .section-head{
+    animation:headIn var(--dur-standard) var(--ease-out) backwards}
+  #tab-game:checked~.wrap #panel-game .section-head::after,#tab-video:checked~.wrap #panel-video .section-head::after,
+  #tab-manga:checked~.wrap #panel-manga .section-head::after,#tab-material:checked~.wrap #panel-material .section-head::after,
+  #tab-note:checked~.wrap #panel-note .section-head::after,#tab-request:checked~.wrap #panel-request .section-head::after{
+    animation:headLine var(--dur-slow) var(--ease-out) 60ms backwards}
+  /* 110ms stagger (60ms base so the rise is seen after a tab tap), capped at the sixth card */
+  .cards>.card:nth-of-type(1){animation-delay:60ms !important}
+  .cards>.card:nth-of-type(2){animation-delay:170ms !important}
+  .cards>.card:nth-of-type(3){animation-delay:280ms !important}
+  .cards>.card:nth-of-type(4){animation-delay:390ms !important}
+  .cards>.card:nth-of-type(5){animation-delay:500ms !important}
+  .cards>.card:nth-of-type(n+6){animation-delay:610ms !important}
+  .free-grid>.card:nth-child(1){animation-delay:500ms !important}
+  .free-grid>.card:nth-child(n+2){animation-delay:610ms !important}
+  #panel-video>.cards:nth-of-type(2)>.card{animation-delay:280ms !important}
+
+  /* 動きのON/OFFは上の「motion toggle」節で制御する（切替ボタンが唯一の入口） */
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
-<div class="sticky-head">
+<input class="tab-input" type="radio" name="hp-tab" id="tab-game" checked>
+<input class="tab-input" type="radio" name="hp-tab" id="tab-video">
+<input class="tab-input" type="radio" name="hp-tab" id="tab-manga">
+<input class="tab-input" type="radio" name="hp-tab" id="tab-material">
+<input class="tab-input" type="radio" name="hp-tab" id="tab-note">
+<input class="tab-input" type="radio" name="hp-tab" id="tab-request">
+<input class="motion-input" type="checkbox" id="motion-toggle" checked aria-label="動きのON/OFF">
+<script>
+/* 動き切替の初期状態: OSのreduced-motion設定に関係なく初期ON（強制ON）。
+   保存された手動選択（ON/OFF）があればそれを最優先する。
+   JSが効かない環境でも初期値ONのまま、手動切替はCSSだけで効く。 */
+(function(){
+  var t=document.getElementById('motion-toggle');
+  if(!t)return;
+  var saved=null;
+  try{saved=localStorage.getItem('etude-motion');}catch(e){}
+  if(saved==='on'||saved==='off'){t.checked=(saved==='on');}
+  t.addEventListener('change',function(){
+    try{localStorage.setItem('etude-motion',t.checked?'on':'off');}catch(e){}
+  });
+})();
+</script>
 <div class="logo-banner"><img src="logo-etude-alpha.png?v=20261205a" alt="etude ロゴ"></div>
 <div class="wrap head-wrap">
   <header>
-    <h1 style="display:none">etude</h1>
-    <div class="shop-name"><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px">- </span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px;letter-spacing:.22em">etude AI </span><span style="font-family:'Zen Old Mincho',serif;font-weight:900;font-size:17px;letter-spacing:.3em">工房</span><span style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px"> -</span></div>
+    <h1 class="shop-name"><span class="latin">- </span><span class="latin-wide">etude AI </span><span class="kanji">工房</span><span class="latin"> -</span></h1>
   </header>
 </div>
-</div>
 <div class="tabbar-outer"><div class="wrap">
-  <nav class="tabbar" role="tablist" aria-label="セクション切り替え">
-    <button role="tab" id="tab-game" aria-controls="panel-game" aria-selected="true" onclick="showTab('game')">GAME</button>
-    <button role="tab" id="tab-video" aria-controls="panel-video" aria-selected="false" onclick="showTab('video')">VIDEO</button>
-    <button role="tab" id="tab-manga" aria-controls="panel-manga" aria-selected="false" onclick="showTab('manga')">MANGA</button>
-    <button role="tab" id="tab-material" aria-controls="panel-material" aria-selected="false" onclick="showTab('material')">MATERIAL</button>
-    <button role="tab" id="tab-note" aria-controls="panel-note" aria-selected="false" onclick="showTab('note')">NOTE</button>
-    <button role="tab" id="tab-request" aria-controls="panel-request" aria-selected="false" onclick="showTab('request')">REQUEST</button>
+  <nav class="tabbar" aria-label="セクション切り替え">
+    <label for="tab-game">GAME</label>
+    <label for="tab-video">VIDEO</label>
+    <label for="tab-manga">MANGA</label>
+    <label for="tab-material">MATERIAL</label>
+    <label for="tab-note">NOTE</label>
+    <label for="tab-request">REQUEST</label>
   </nav>
 </div></div>
 <div class="wrap" style="padding-top:2px">
 
-  <section class="tabpanel" id="panel-game" role="tabpanel" aria-labelledby="tab-game">
+  <section class="tabpanel" id="panel-game" aria-label="game">
     <div class="cards">
       <h3 class="section-head">オリジナル</h3>
-      <div class="card yui-wide yui-small"><div class="yui-flex"><div style="flex:1"><h3>由比の島 ー YUI NO SHIMA -<span class="dev-badge">開発中</span></h3><p>恋愛×ホラーのビジュアルノベル。制作中。</p><p>観光で訪れた小さな島。主人公・西園寺海は、留学生のアナスタシアとアリス、島の住人たちと出会い、穏やかな日々を送るはずだった。けれど島では奇妙な出来事が起こり始め、人々が姿を消していく——。</p><p>恋愛とホラーが交わるビジュアルノベル。素材を集めて脱出を目指す「サバイバルシステム」と、真実に迫る「推理フェーズ」を搭載。選択次第で結末が変わる、全14エンディング。</p><p>ジャンル：恋愛×ホラー・ビジュアルノベル<br>価格：未定<br>発売日：未定</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn main" style="flex:1;min-width:150px" href="op.html" target="_blank" rel="noopener">▶ サンプル動画（OPムービー）</a><a class="btn" style="flex:1;min-width:150px" href="games/yui-demo/" target="_blank" rel="noopener">▶ 体験版を遊ぶ（無料）</a></div><p style="font-size:.82em;color:#5a6b80;margin-top:8px">※体験版は開発中のため、内容が変更になる可能性があります。</p></div><span class="swap"><img src="yui-card6.jpg?v=20261205b" alt="由比の島 キャラクター"><img class="demon" src="yui-demon.jpg?v=20261205a" alt=""></span></div></div>
-      
-      
-      <div class="card game-card wide-card"><div class="yui-flex"><div style="flex:1"><h3>MUSU AIエージェントシミュレーター<span class="sale-badge">発売中</span></h3><p>エージェントAI「MUSU」への指示の出し方を、ゲームで学べるシミュレーション。今日入社した新人として、メール要約から資料作成まで、全23の仕事をMUSUと一緒にこなしていく。全9章・4択の段階評価制で、要所ボイス付き。</p><p>ジャンル：学習シミュレーション<br>価格：完全版300円・体験版は無料</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn main" style="flex:1;min-width:150px" href="https://etudekoubou.booth.pm/items/9335630" target="_blank" rel="noopener">BOOTHで購入</a><a class="btn" style="flex:1;min-width:150px" href="https://etude-works.github.io/games/musu-demo/" target="_blank" rel="noopener">▶ 体験版を遊ぶ</a></div></div><img class="wide-shot r169" src="musu-card-v223.jpg?v=20261209a" alt="MUSU AIエージェントシミュレーター タイトル画面" onclick="showSample(this.src)"></div></div>
+
+      <div class="card wide-card"><div class="wide-layout">
+        <h3 class="wl-title">由比の島 ー YUI NO SHIMA -<span class="dev-badge">開発中</span></h3>
+        <span class="swap wl-image"><img src="yui-card6.jpg?v=20261205b" alt="由比の島 キャラクター" decoding="async"><img class="demon" src="yui-demon.jpg?v=20261205a" alt="" decoding="async"></span>
+        <div class="wl-body">
+          <p>観光で訪れた小さな島。主人公・西園寺海は、留学生のアナスタシアとアリス、島の住人たちと出会い、穏やかな日々を送るはずだった。けれど島では奇妙な出来事が起こり始め、人々が姿を消していく——。</p>
+          <p>素材を集めて脱出を目指す「サバイバルシステム」と、真実に迫る「推理フェーズ」を搭載。選択次第で結末が変わる、全14エンディング。</p>
+        </div>
+        <p class="meta wl-meta"><span>ジャンル：恋愛×ホラー・ビジュアルノベル</span><span>価格：未定</span><span>発売日：未定</span></p>
+        <div class="actions wl-actions"><a class="btn main" href="op.html" target="_blank" rel="noopener">▶ サンプル動画（OPムービー）</a><a class="btn" href="games/yui-demo/" target="_blank" rel="noopener">▶ 体験版を遊ぶ（無料）</a></div>
+        <p class="note wl-note">※体験版は開発中のため、内容が変更になる可能性があります。</p>
+      </div></div>
+
+      <div class="card wide-card"><div class="wide-layout">
+        <h3 class="wl-title">MUSU AIエージェントシミュレーター<span class="sale-badge">発売中</span></h3>
+        <img class="wide-shot r169 zoomable wl-image" src="musu-card-v223.jpg?v=20261209a" alt="MUSU AIエージェントシミュレーター タイトル画面" loading="lazy" decoding="async" data-zoom="1">
+        <div class="wl-body">
+          <p>エージェントAI「MUSU」への指示の出し方を、ゲームで学べるシミュレーション。</p>
+          <p>今日入社した新人として、メール要約から資料作成まで、全23の仕事をMUSUと一緒にこなしていく。全9章・4択の段階評価制で、要所ボイス付き。</p>
+        </div>
+        <p class="meta wl-meta"><span>ジャンル：学習シミュレーション</span><span>価格：完全版300円・体験版は無料</span></p>
+        <div class="actions wl-actions"><a class="btn main" href="https://etudekoubou.booth.pm/items/9335630" target="_blank" rel="noopener">BOOTHで購入</a><a class="btn" href="https://etude-works.github.io/games/musu-demo/" target="_blank" rel="noopener">▶ 体験版を遊ぶ</a></div>
+      </div></div>
+
       <h3 class="section-head">AIに何もかも考えさせたシリーズ</h3>
       <p class="series-intro">企画・シナリオ・イラスト・プログラムまで、すべてをAIが考えたゲームシリーズです。</p>
-      <div class="card game-card wide-card"><div class="yui-flex"><div style="flex:1"><h3>午前2:43、通知が止まらない<span class="sale-badge">発売中</span></h3><p>拾ったスマホを調べるホラーADV。止まらない通知、写真、メッセージを手がかりに、持ち主の身に起きた事件を追います。短編・全年齢。</p><p>ジャンル：ホラーADV<br>価格：300円（税込）</p><a class="btn main" href="https://etudekoubou.booth.pm/items/9326631" target="_blank" rel="noopener">BOOTHで購入する</a></div><img class="wide-shot" src="phone-card.jpg?v=20261207a" alt="午前2:43、通知が止まらない タイトル画面" onclick="showSample(this.src)"></div></div>
-      <div class="card game-card wide-card"><div class="yui-flex"><div style="flex:1"><h3>～カオスの予感～<span class="sale-badge">発売中</span></h3><p>「AIに何もかも考えさせた」シリーズ第2弾。ジャンルが毎日変わるノベルゲーム。恋愛・ホラー・推理・SF・異世界と、ジャンルが変われば遊び方も変わります。学園と時計塔を舞台に、管理AIミラの記憶の欠片を集める物語。全編フルボイス、エンディングは6種。2周目には裏ストーリーと真エンドが待っています。</p><p>ジャンル：ビジュアルノベル<br>価格：無料</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn main" style="flex:1;min-width:150px" href="https://etude-works.github.io/games/kaosu/" target="_blank" rel="noopener">▶ 全編を遊ぶ<br>（無料）</a><a class="btn" style="flex:1;min-width:150px" href="https://etudekoubou.booth.pm/items/9335676" target="_blank" rel="noopener">BOOTHで入手</a></div><p style="font-size:.82em;color:#5a6b80;margin-top:8px">※スマホでは「ホーム画面に追加」でアプリのように遊べます（PWA対応）。</p></div><img class="wide-shot" src="chaos-card-title2.jpg?v=20261210a" alt="カオスの予感 タイトル画面" onclick="showSample(this.src)"></div></div>
+
+      <div class="card wide-card"><div class="wide-layout">
+        <h3 class="wl-title">午前2:43、通知が止まらない<span class="sale-badge">発売中</span></h3>
+        <img class="wide-shot zoomable wl-image" src="phone-card.jpg?v=20261207a" alt="午前2:43、通知が止まらない タイトル画面" loading="lazy" decoding="async" data-zoom="1">
+        <div class="wl-body">
+          <p>拾ったスマホを調べるホラーADV。止まらない通知、写真、メッセージを手がかりに、持ち主の身に起きた事件を追います。短編・全年齢。</p>
+        </div>
+        <p class="meta wl-meta"><span>ジャンル：ホラーADV</span><span>価格：300円（税込）</span></p>
+        <div class="actions wl-actions"><a class="btn main" href="https://etudekoubou.booth.pm/items/9326631" target="_blank" rel="noopener">BOOTHで購入する</a></div>
+      </div></div>
+
+      <div class="card wide-card"><div class="wide-layout">
+        <h3 class="wl-title">～カオスの予感～<span class="sale-badge">発売中</span></h3>
+        <img class="wide-shot zoomable wl-image" src="chaos-card-title2.jpg?v=20261210a" alt="カオスの予感 タイトル画面" loading="lazy" decoding="async" data-zoom="1">
+        <div class="wl-body">
+          <p>「AIに何もかも考えさせた」シリーズ第2弾。ジャンルが毎日変わるノベルゲーム。</p>
+          <p>恋愛・ホラー・推理・SF・異世界と、ジャンルが変われば遊び方も変わります。学園と時計塔を舞台に、管理AIミラの記憶の欠片を集める物語。全編フルボイス、エンディングは6種。2周目には裏ストーリーと真エンドが待っています。</p>
+        </div>
+        <p class="meta wl-meta"><span>ジャンル：ビジュアルノベル</span><span>価格：無料</span></p>
+        <div class="actions wl-actions"><a class="btn main" href="https://etude-works.github.io/games/kaosu/" target="_blank" rel="noopener">▶ 全編を遊ぶ（無料）</a><a class="btn" href="https://etudekoubou.booth.pm/items/9335676" target="_blank" rel="noopener">BOOTHで入手</a></div>
+        <p class="note wl-note">※スマホでは「ホーム画面に追加」でアプリのように遊べます（PWA対応）。</p>
+      </div></div>
+
       <h3 class="section-head">フリーゲーム</h3>
       <div class="free-grid">
-      <div class="card game-card"><h3>異変ルーム<span class="free-badge">無料ゲーム</span></h3><p class="free-desc">「8番ライク」の異変探しホラー。深夜のワンルームがループしている。異変を見抜いて、脱出を目指す短編です。</p><img class="game-shot" src="ihen-shot.jpg?v=20261205a" alt="異変ルーム プレイ画面" onclick="showSample(this.src)"><p>ジャンル：異変探しホラー</p><a class="btn main" href="games/ihen/" target="_blank" rel="noopener">▶ 遊ぶ</a></div>
-      <div class="card game-card"><h3>おにがっこう<span class="free-badge">無料ゲーム</span></h3><p class="free-desc">青鬼風の追いかけっこホラー。霧の島の廃校で、隠された忘れ物を3つ取り戻して逃げ切る短編です。</p><img class="game-shot" src="onigokko-shot.jpg?v=20261207a" alt="おにがっこう プレイ画面" onclick="showSample(this.src)"><p>ジャンル：追いかけっこホラー</p><a class="btn main" href="games/onigokko/" target="_blank" rel="noopener">▶ 遊ぶ</a></div>
-      <div class="card game-card"><h3>返却不可<span class="free-badge">無料ゲーム</span></h3><p class="free-desc">深夜の遺失物センターで、届いた荷物を検査して「持ち主に返すか、焼却するか」を判定するホラー検品シム。間違えると、持ち主が来る。短編・全3夜。</p><img class="game-shot" src="henkyaku-shot.jpg?v=20261207a" alt="返却不可 プレイ画面" onclick="showSample(this.src)"><p>ジャンル：ホラー検品シム</p><a class="btn main" href="games/henkyaku/" target="_blank" rel="noopener">▶ 遊ぶ</a></div>
+        <div class="card">
+          <h3>異変ルーム<span class="free-badge">無料ゲーム</span></h3>
+          <img class="game-shot zoomable" src="ihen-shot.jpg?v=20261205a" alt="異変ルーム プレイ画面" loading="lazy" decoding="async" data-zoom="1">
+          <p class="free-desc">「8番ライク」の異変探しホラー。深夜のワンルームがループしている。異変を見抜いて、脱出を目指す短編です。</p>
+          <p class="meta"><span>ジャンル：異変探しホラー</span></p>
+          <a class="btn main" href="games/ihen/" target="_blank" rel="noopener">▶ 遊ぶ</a>
+        </div>
+        <div class="card">
+          <h3>おにがっこう<span class="free-badge">無料ゲーム</span></h3>
+          <img class="game-shot zoomable" src="onigokko-shot.jpg?v=20261207a" alt="おにがっこう プレイ画面" loading="lazy" decoding="async" data-zoom="1">
+          <p class="free-desc">青鬼風の追いかけっこホラー。霧の島の廃校で、隠された忘れ物を3つ取り戻して逃げ切る短編です。</p>
+          <p class="meta"><span>ジャンル：追いかけっこホラー</span></p>
+          <a class="btn main" href="games/onigokko/" target="_blank" rel="noopener">▶ 遊ぶ</a>
+        </div>
+        <div class="card">
+          <h3>返却不可<span class="free-badge">無料ゲーム</span></h3>
+          <img class="game-shot zoomable" src="henkyaku-shot.jpg?v=20261207a" alt="返却不可 プレイ画面" loading="lazy" decoding="async" data-zoom="1">
+          <p class="free-desc">深夜の遺失物センターで、届いた荷物を検査して「持ち主に返すか、焼却するか」を判定するホラー検品シム。間違えると、持ち主が来る。短編・全3夜。</p>
+          <p class="meta"><span>ジャンル：ホラー検品シム</span></p>
+          <a class="btn main" href="games/henkyaku/" target="_blank" rel="noopener">▶ 遊ぶ</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="tabpanel" id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden>
+  <section class="tabpanel" id="panel-video" aria-label="video">
     <h3 class="section-head">ショート動画</h3>
     <div class="cards">
-      <div class="card video-card" style="grid-column:1/-1"><h3>ずんめた雑学</h3><div class="video-media"><img class="video-banner" src="zunmeta-banner-crop.jpg?v=20261207a" alt="ずんめた雑学 バナー"><div class="video-embed"><iframe src="https://www.youtube.com/embed/JA-fhAGWZRI" title="ずんめた雑学 ショート動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div><p>ずんだもんと四国めたんの雑学ショート。<br>毎日3本投稿（7時ごろ・12時ごろ・19時ごろ）</p><a class="btn" href="https://www.youtube.com/@ずんめた雑学ch">チャンネルを見る</a></div>
-      <div class="card video-card" style="grid-column:1/-1"><h3>ずんめたニュース</h3><div class="video-media"><img class="video-banner" src="zunmeta-news-banner-crop.jpg?v=20261207a" alt="ずんめたニュース バナー"><div class="video-embed"><iframe src="https://www.youtube.com/embed/ILRhiIdBITg" title="ずんめたニュース ショート動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div><p>ずんだもんと四国めたんがお届けする「笑える明るいニュース」。<br>毎朝7時公開。大事なニュースは噛み砕いて分かりやすく解説します。</p><a class="btn" href="https://www.youtube.com/@ずんめたニュース">チャンネルを見る</a></div>
-    
+      <div class="card wide-card">
+        <h3>ずんめた雑学</h3>
+        <div class="video-media"><img class="video-banner" src="zunmeta-banner-crop.jpg?v=20261207a" alt="ずんめた雑学 バナー" loading="lazy" decoding="async"><div class="video-embed"><iframe src="https://www.youtube.com/embed/JA-fhAGWZRI" title="ずんめた雑学 ショート動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div>
+        <p>ずんだもんと四国めたんの雑学ショート。<br>毎日3本投稿（7時ごろ・12時ごろ・19時ごろ）</p>
+        <a class="btn" href="https://www.youtube.com/@ずんめた雑学ch">チャンネルを見る</a>
       </div>
-    <h3 class="section-head" style="margin-top:18px">音楽・PV制作例</h3>
+      <div class="card wide-card">
+        <h3>ずんめたニュース</h3>
+        <div class="video-media"><img class="video-banner" src="zunmeta-news-banner-crop.jpg?v=20261207a" alt="ずんめたニュース バナー" loading="lazy" decoding="async"><div class="video-embed"><iframe src="https://www.youtube.com/embed/ILRhiIdBITg" title="ずんめたニュース ショート動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div>
+        <p>ずんだもんと四国めたんがお届けする「笑える明るいニュース」。<br>毎朝7時公開。大事なニュースは噛み砕いて分かりやすく解説します。</p>
+        <a class="btn" href="https://www.youtube.com/@ずんめたニュース">チャンネルを見る</a>
+      </div>
+    </div>
+    <h3 class="section-head" style="margin-top:26px">音楽・PV制作例</h3>
     <div class="cards">
-      <div class="card video-card" style="grid-column:1/-1"><h3>青空ダッシュ（PV短尺版）</h3><video controls preload="none" poster="aozora-dash-pv-thumb.jpg?v=20261211a" src="aozora-dash-pv-short.mp4?v=20261211a" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#000;display:block"></video><p>「こんなの作れるよ」という制作例です。<br>朝の光を追い越して駆け出すポップロックに、etude公式キャラクターが主役のボカロPV風映像を付けました。動く歌詞、表情・ポーズの切り替え、ストーリー背景など、サビの見せ場を約30秒にまとめています。<br>作詞・作曲・映像制作：Muse AI<br>Vocal: CHiAKi (DiffSinger)</p></div>
+      <div class="card wide-card">
+        <h3>青空ダッシュ（PV短尺版）</h3>
+        <video class="pv-video" controls preload="none" poster="aozora-dash-pv-thumb.jpg?v=20261211a" src="aozora-dash-pv-short.mp4?v=20261211a"></video>
+        <p>「こんなの作れるよ」という制作例です。<br>朝の光を追い越して駆け出すポップロックに、etude公式キャラクターが主役のボカロPV風映像を付けました。動く歌詞、表情・ポーズの切り替え、ストーリー背景など、サビの見せ場を約30秒にまとめています。<br>作詞・作曲・映像制作：Muse AI<br>Vocal: CHiAKi (DiffSinger)</p>
+      </div>
     </div>
   </section>
 
-  <section class="tabpanel" id="panel-manga" role="tabpanel" aria-labelledby="tab-manga" hidden>
+  <section class="tabpanel" id="panel-manga" aria-label="manga">
     <h3 class="section-head">4コマ漫画</h3>
     <div class="cards">
-<div class="card" style="grid-column:1/-1"><h3>4コマ漫画コーナー</h3><p>ほのぼの系の4コマ漫画、全20作品が読めます。</p><div class="manga-samples"><img src="manga-09.jpg?v=20261206a" alt="放課後メロンパン戦争"><img src="manga-08.jpg?v=20261206a" alt="ロボット掃除機と猫"><img src="manga-03.jpg?v=20261206a" alt="猫カフェの王様"></div><a class="btn main" href="manga.html">漫画コーナーへ</a></div>
+      <div class="card wide-card">
+        <h3>4コマ漫画コーナー</h3>
+        <p>ほのぼの系の4コマ漫画、全20作品が読めます。</p>
+        <div class="manga-samples">
+          <img src="manga-09.jpg?v=20261206a" alt="放課後メロンパン戦争" loading="lazy" decoding="async">
+          <img src="manga-08.jpg?v=20261206a" alt="ロボット掃除機と猫" loading="lazy" decoding="async">
+          <img src="manga-03.jpg?v=20261206a" alt="猫カフェの王様" loading="lazy" decoding="async">
+        </div>
+        <a class="btn main" href="manga.html">漫画コーナーへ</a>
+      </div>
     </div>
   </section>
 
-  <section class="tabpanel" id="panel-material" role="tabpanel" aria-labelledby="tab-material" hidden>
+  <section class="tabpanel" id="panel-material" aria-label="material">
     <h3 class="section-head">背景素材</h3>
     <div class="cards">
-      <div class="card game-card wide-card"><div class="yui-flex"><img class="wide-shot" style="width:34%" src="bg-pack-main.jpg?v=20261208a" alt="閉鎖された山村エリア 背景素材パック メイン画像" onclick="showSample(this.src)"><div style="flex:1"><p class="series-name">TRPG・ゲーム制作用 背景素材</p><h3>閉鎖された山村エリア 背景素材パック<span class="sale-badge">発売中</span></h3><p>閉鎖された山村が舞台の背景素材。全596枚（50か所×6状態・3サイズ同梱）。CoCなど和風ホラーTRPGやマダミス、ゲーム制作に。</p><p>価格：300円（税込）</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn main" style="flex:1;min-width:140px" href="bg-pack.html">▶ 詳しく見る</a><a class="btn" style="flex:1;min-width:140px" href="https://etudekoubou.booth.pm/items/9329284" target="_blank" rel="noopener">BOOTHで購入する</a></div></div></div></div>
-      <div class="card game-card wide-card"><div class="yui-flex"><img class="wide-shot" style="width:34%" src="bg-pack2-main.jpg?v=20261212a" alt="港町・離島エリア 背景素材パック メイン画像" onclick="showSample(this.src)"><div style="flex:1"><p class="series-name">TRPG・ゲーム制作用 背景素材</p><h3>港町・離島エリア 背景素材パック<span class="sale-badge">発売中</span></h3><p>本土から渡船で渡る、小さな港町と離島が舞台の背景素材。全569枚（50か所×6状態・3サイズ同梱）。CoCなど離島・港町シナリオやマダミス、ゲーム制作に。</p><p>価格：300円（税込）</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn main" style="flex:1;min-width:140px" href="bg-pack2.html">▶ 詳しく見る</a><a class="btn" style="flex:1;min-width:140px" href="https://etudekoubou.booth.pm/items/9358642" target="_blank" rel="noopener">BOOTHで購入する</a></div></div></div></div>
+      <div class="card wide-card"><div class="wide-layout img-left">
+        <img class="wide-shot zoomable wl-image" src="bg-pack-main.jpg?v=20261208a" alt="閉鎖された山村エリア 背景素材パック メイン画像" loading="lazy" decoding="async" data-zoom="1">
+        <p class="series-name wl-kicker">TRPG・ゲーム制作用 背景素材</p>
+        <h3 class="wl-title">閉鎖された山村エリア 背景素材パック<span class="sale-badge">発売中</span></h3>
+        <div class="wl-body"><p>閉鎖された山村が舞台の背景素材。全596枚（50か所×6状態・3サイズ同梱）。CoCなど和風ホラーTRPGやマダミス、ゲーム制作に。</p></div>
+        <p class="meta wl-meta"><span>価格：300円（税込）</span></p>
+        <div class="actions wl-actions"><a class="btn main" href="bg-pack.html">▶ 詳しく見る</a><a class="btn" href="https://etudekoubou.booth.pm/items/9329284" target="_blank" rel="noopener">BOOTHで購入する</a></div>
+      </div></div>
+      <div class="card wide-card"><div class="wide-layout img-left">
+        <img class="wide-shot zoomable wl-image" src="bg-pack2-main.jpg?v=20261212a" alt="港町・離島エリア 背景素材パック メイン画像" loading="lazy" decoding="async" data-zoom="1">
+        <p class="series-name wl-kicker">TRPG・ゲーム制作用 背景素材</p>
+        <h3 class="wl-title">港町・離島エリア 背景素材パック<span class="sale-badge">発売中</span></h3>
+        <div class="wl-body"><p>本土から渡船で渡る、小さな港町と離島が舞台の背景素材。全569枚（50か所×6状態・3サイズ同梱）。CoCなど離島・港町シナリオやマダミス、ゲーム制作に。</p></div>
+        <p class="meta wl-meta"><span>価格：300円（税込）</span></p>
+        <div class="actions wl-actions"><a class="btn main" href="bg-pack2.html">▶ 詳しく見る</a><a class="btn" href="https://etudekoubou.booth.pm/items/9358642" target="_blank" rel="noopener">BOOTHで購入する</a></div>
+      </div></div>
     </div>
   </section>
 
-  <section class="tabpanel" id="panel-note" role="tabpanel" aria-labelledby="tab-note" hidden>
+  <section class="tabpanel" id="panel-note" aria-label="note">
     <h3 class="section-head">有料マガジン</h3>
     <div class="cards">
-      <div class="card note-card" style="grid-column:1/-1"><img src="note-mag.jpg" alt="noteマガジン「MUSEのはじめ方」カバー"><h3>noteマガジン「MUSEのはじめ方」</h3><p>AIエージェント初心者が1週間で、HP公開・YouTube自動投稿・Discord Bot・経費の半自動化・4コマ漫画まで作った全記録。コードは書かず、読んでもいない。やったのはAIとのやりとりだけ——その「AIの教育の技」を、失敗談まで含めて実録で公開しています。<br>序章（無料）＋全6章＋購入特典、全話セット ¥1,480。</p><a class="btn" href="https://note.com/etude_works/n/na945b54f5443" target="_blank" rel="noopener">まず無料の序章を読む</a><a class="btn main" href="https://note.com/etude_works/m/mc1f9745ea87b" target="_blank" rel="noopener">マガジンを見る（¥1,480）</a></div>
+      <div class="card note-card wide-card">
+        <img src="note-mag.jpg" alt="noteマガジン「MUSEのはじめ方」カバー" loading="lazy" decoding="async">
+        <h3>noteマガジン「MUSEのはじめ方」</h3>
+        <p>AIエージェント初心者が1週間で、HP公開・YouTube自動投稿・Discord Bot・経費の半自動化・4コマ漫画まで作った全記録。コードは書かず、読んでもいない。やったのはAIとのやりとりだけ——その「AIの教育の技」を、失敗談まで含めて実録で公開しています。<br>序章（無料）＋全6章＋購入特典、全話セット ¥1,480。</p>
+        <a class="btn" href="https://note.com/etude_works/n/na945b54f5443" target="_blank" rel="noopener">まず無料の序章を読む</a>
+        <a class="btn main" href="https://note.com/etude_works/m/mc1f9745ea87b" target="_blank" rel="noopener">マガジンを見る（¥1,480）</a>
+      </div>
     </div>
   </section>
 
-  <section class="tabpanel" id="panel-request" role="tabpanel" aria-labelledby="tab-request" hidden>
+  <section class="tabpanel" id="panel-request" aria-label="request">
     <h3 class="section-head">ご依頼</h3>
     <div class="cards">
-      <div class="card"><h3>動画編集</h3><p>ショート動画の演出・編集。サムネイル作成も対応します。</p><img class="sample-thumb yt" src="sample-thumb-zunmeta.jpg?v=20261207a" alt="サムネイル サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：YouTubeのサムネイル（タップで拡大）</p></div>
-      <div class="card"><h3>ボカロ風PV制作</h3><p>オリジナル曲の作詞・作曲から、動く歌詞とキャラクターが主役のPV映像まで制作します。表情・ポーズの切り替えやストーリー背景など、サビの見せ場を活かしたボカロPV風の映像に仕上げます。<br>※既存曲・既存キャラクターを使う場合は、権利関係を確認したうえで対応可否を判断します。</p><img class="sample-thumb yt" src="aozora-dash-pv-thumb.jpg?v=20261211e" alt="青空ダッシュ PV サンプル" onclick="showSample(this.src)"><p class="sample-cap">制作例：「青空ダッシュ」PV（タップで拡大）</p><a class="btn" href="#video" onclick="showTab('video');return false">制作例はVIDEOタブで見られます</a></div>
-      <div class="card"><h3>画像作成</h3><p>ロゴ・アイコン・バナーなど、チャンネルやSNS用の画像一式。</p><img class="sample-thumb full" style="width:55%;display:block;margin-left:auto;margin-right:auto" src="sample-icon-zunmeta.png?v=20261207a" alt="アイコン サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：チャンネルのアイコン</p></div>
-      
-      <div class="card"><h3>HP作成</h3><p>個人・クリエイター向けサイトの作成。このサイトのような形式も可。</p></div>
-      <div class="card"><h3>YouTube運用代行</h3><p>動画の投稿・予約投稿、タイトル／概要欄の作成、週1回の再生数レポートなど、チャンネルの定型運用を代行します。</p></div>
-      <div class="card"><h3>自動化・ツール作成</h3><p>作成実例：ポケモンカード価格の定期チェック（Discordへ自動投稿）／ニュースの定期まとめ投稿／YouTube動画の自動投稿（1日3本）／CSVからExcel帳票への自動整形。<br>自動化できる内容は要相談。</p><img class="sample-thumb" src="sample-auto.png?v=20261205c" alt="サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：Discordへの実際の投稿イメージ（タップで拡大）</p><img class="sample-thumb" src="sample-news.png?v=20261205b" alt="サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：ニュース要約の投稿イメージ（タップで拡大）</p></div>
-      <div class="card"><h3>ドキュメント作成</h3><p>仕組みや手順を図で分かりやすくまとめた資料を作成します。例：全体の構成図、手順のフロー図、方式の比較図、作業の流れを示すシーケンス図など。</p><img class="sample-thumb" src="sample-config.png?v=20261205b" alt="サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：構成図（ポケカ価格チェック）</p><img class="sample-thumb" src="sample-seq2.png?v=20261207a" alt="サンプル" onclick="showSample(this.src)"><p class="sample-cap">サンプル：シーケンス図（ポケカ価格チェックの仕組み）</p></div>
-    <div class="card"><h3>4コマ漫画作成</h3><p>ほのぼの系の4コマ漫画を作成します。SNS投稿やプレゼント、チラシなどにどうぞ。<br>※AI制作のため、キャラの細部の正確な再現や複雑なポーズ・構図の細かい指定、細部を繰り返し詰める修正はできません。</p><a class="btn" href="manga.html">サンプルは漫画コーナーで見られます</a></div>
+      <div class="card">
+        <h3>動画編集</h3>
+        <p>ショート動画の演出・編集。サムネイル作成も対応します。</p>
+        <img class="sample-thumb yt zoomable" src="sample-thumb-zunmeta.jpg?v=20261207a" alt="サムネイル サンプル" loading="lazy" decoding="async" data-zoom="1">
+        <p class="sample-cap">サンプル：YouTubeのサムネイル（タップで拡大）</p>
+      </div>
+      <div class="card">
+        <h3>ボカロ風PV制作</h3>
+        <p>オリジナル曲の作詞・作曲から、動く歌詞とキャラクターが主役のPV映像まで制作します。</p>
+        <p>表情・ポーズの切り替えやストーリー背景など、サビの見せ場を活かしたボカロPV風の映像に仕上げます。</p>
+        <p>※既存曲・既存キャラクターを使う場合は、権利関係を確認したうえで対応可否を判断します。</p>
+        <img class="sample-thumb yt zoomable" src="aozora-dash-pv-thumb.jpg?v=20261211e" alt="ボカロ風PV制作例「青空ダッシュ」" loading="lazy" decoding="async" data-zoom="1">
+        <p class="sample-cap">制作例：「青空ダッシュ」PV（タップで拡大）</p>
+        <label class="btn" for="tab-video" style="cursor:pointer">制作例はVIDEOタブで見られます</label>
+      </div>
+      <div class="card">
+        <h3>画像作成</h3>
+        <p>ロゴ・アイコン・バナーなど、チャンネルやSNS用の画像一式。</p>
+        <img class="sample-thumb full zoomable" style="width:55%;margin-left:auto;margin-right:auto" src="sample-icon-zunmeta.png?v=20261207a" alt="アイコン サンプル" loading="lazy" decoding="async" data-zoom="1">
+        <p class="sample-cap">サンプル：チャンネルのアイコン</p>
+      </div>
+      <div class="card">
+        <h3>HP作成</h3>
+        <p>個人・クリエイター向けサイトの作成。このサイトのような形式も可。</p>
+      </div>
+      <div class="card">
+        <h3>YouTube運用代行</h3>
+        <p>動画の投稿・予約投稿、タイトル／概要欄の作成、週1回の再生数レポートなど、チャンネルの定型運用を代行します。</p>
+      </div>
+      <div class="card">
+        <h3>自動化・ツール作成</h3>
+        <p>作成実例：</p>
+        <ul class="spec-list">
+          <li>ポケモンカード価格の定期チェック（Discordへ自動投稿）</li>
+          <li>ニュースの定期まとめ投稿</li>
+          <li>YouTube動画の自動投稿（1日3本）</li>
+          <li>CSVからExcel帳票への自動整形</li>
+        </ul>
+        <p>自動化できる内容は要相談。</p>
+        <img class="sample-thumb zoomable" src="sample-auto.png?v=20261205c" alt="サンプル" loading="lazy" decoding="async" data-zoom="1">
+        <p class="sample-cap">サンプル：Discordへの実際の投稿イメージ（タップで拡大）</p>
+        <img class="sample-thumb zoomable" src="sample-news.png?v=20261205b" alt="サンプル" loading="lazy" decoding="async" data-zoom="1">
+        <p class="sample-cap">サンプル：ニュース要約の投稿イメージ（タップで拡大）</p>
+      </div>
+      <div class="card">
+        <h3>ドキュメント作成</h3>
+        <p>仕組みや手順を図で分かりやすくまとめた資料を作成します。例：全体の構成図、手順のフロー図、方式の比較図、作業の流れを示すシーケンス図など。</p>
+        <img class="sample-thumb zoomable" src="sample-config.png?v=20261205b" alt="サンプル" loading="lazy" decoding="async" data-zoom="1">
+        <p class="sample-cap">サンプル：構成図（ポケカ価格チェック）</p>
+        <img class="sample-thumb zoomable" src="sample-seq2.png?v=20261207a" alt="サンプル" loading="lazy" decoding="async" data-zoom="1">
+        <p class="sample-cap">サンプル：シーケンス図（ポケカ価格チェックの仕組み）</p>
+      </div>
+      <div class="card">
+        <h3>4コマ漫画作成</h3>
+        <p>ほのぼの系の4コマ漫画を作成します。SNS投稿やプレゼント、チラシなどにどうぞ。<br>※AI制作のため、キャラの細部の正確な再現や複雑なポーズ・構図の細かい指定、細部を繰り返し詰める修正はできません。</p>
+        <a class="btn" href="manga.html">サンプルは漫画コーナーで見られます</a>
+      </div>
     </div>
-    <p style="color:var(--sub);margin-top:16px">※制作はAIツールを活用しています。その分、短納期で、相場よりお安めに対応できます。<br>このサイトで紹介しているゲーム・ショート動画・ホームページ自体もAIで制作したものです。同じクオリティで、あなたのご依頼にも対応できます。</p>
-    <p style="color:var(--sub);margin-top:16px">ご依頼はフォームから受け付けています。</p>
+    <p class="request-note">※制作はAIツールを活用しています。その分、短納期で、相場よりお安めに対応できます。<br>このサイトで紹介しているゲーム・ショート動画・ホームページ自体もAIで制作したものです。同じクオリティで、あなたのご依頼にも対応できます。</p>
+    <p class="request-note">ご依頼はフォームから受け付けています。</p>
     <a class="btn main" href="https://forms.gle/RKb3wkEbbgk9kPKLA" target="_blank" rel="noopener">フォームで依頼する</a>
-    <p class="sub">qwerty807426@gmail.com</p>
+    <p class="request-note">qwerty807426@gmail.com</p>
   </section>
 
-  <p style="display:block;max-width:640px;margin:44px auto 0;background:#e3f2fb;border:1.5px solid #0097c4;color:#0b5f7c;border-radius:999px;padding:9px 18px;font-weight:700;font-size:.95em;text-align:center">このサイト自体も含め、ここにある作品はすべてAIで制作したものです</p>
+  <p class="declare">このサイト自体も含め、ここにある作品はすべてAIで制作したものです</p>
 
   <footer>
     <p><a href="privacy.html">プライバシーポリシー</a> / <a href="terms.html">利用規約</a></p>
     <p>(c) etude</p>
+    <div class="motion-row">
+      <label class="motion-toggle" for="motion-toggle"><span>動き</span><span class="motion-track" aria-hidden="true"><span class="motion-thumb"></span></span><span class="motion-state"><span class="state-on">ON</span><span class="state-off">OFF</span></span></label>
+    </div>
   </footer>
 </div>
-<div id="lb" onclick="this.style.display='none'"><img id="lbimg" alt="サンプル拡大"></div>
-<script>function showSample(s){document.getElementById('lbimg').src=s;document.getElementById('lb').style.display='flex'}</script>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="画像の拡大表示">
+  <button id="lb-close" type="button" aria-label="閉じる">×</button>
+  <img id="lbimg" alt="サンプル拡大">
+</div>
+
 <script>
-var sw=document.querySelector('.swap');
-if(sw){var showDemon=function(){sw.classList.add('on');setTimeout(function(){sw.classList.remove('on')},2000)};
-setTimeout(function(){showDemon();setInterval(showDemon,8200)},5000);}
+var lb=document.getElementById('lb'), lbimg=document.getElementById('lbimg'), lbReturn=null, lbTimer=null;
+function showSample(src,alt){
+  lbReturn=document.activeElement;
+  clearTimeout(lbTimer);
+  lb.classList.remove('closing');
+  lbimg.src=src;
+  lbimg.alt=alt||'サンプル拡大';
+  lb.classList.add('open');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){lb.classList.add('shown');});});
+  document.getElementById('lb-close').focus();
+}
+function closeSample(){
+  if(!lb.classList.contains('open'))return;
+  lb.classList.add('closing');
+  lb.classList.remove('shown');
+  lbTimer=setTimeout(function(){
+    lb.classList.remove('open','closing');
+    lbimg.removeAttribute('src');
+    if(lbReturn&&lbReturn.focus)lbReturn.focus();
+  },250);
+}
+lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbimg)closeSample();});
+document.getElementById('lb-close').addEventListener('click',closeSample);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')closeSample();
+});
+/* clickable images: mouse/touch + keyboard access */
+document.querySelectorAll('img[data-zoom]').forEach(function(img){
+  img.setAttribute('tabindex','0');
+  img.setAttribute('role','button');
+  img.setAttribute('aria-label',(img.alt||'画像')+'（拡大表示）');
+  img.addEventListener('click',function(){showSample(img.src,img.alt);});
+  img.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();showSample(img.src,img.alt);}
+  });
+});
 </script>
 <script>
+(function(){
+  var sw=document.querySelector('.swap');
+  if(!sw)return;
+  /* 動きOFF時はCSS側で悪魔画像を隠す（.swap .demon の opacity:0） */
+  var showDemon=function(){sw.classList.add('on');setTimeout(function(){sw.classList.remove('on')},2000)};
+  setTimeout(function(){showDemon();setInterval(showDemon,8200)},5000);
+})();
+</script>
+<script>
+var TAB_NAMES=['game','video','manga','material','note','request'];
 function showTab(name){
-  var names=['game','video','manga','material','note','request'];
-  names.forEach(function(n){
-    var panel=document.getElementById('panel-'+n);
-    var tab=document.getElementById('tab-'+n);
-    if(panel){panel.hidden=(n!==name);}
-    if(tab){tab.setAttribute('aria-selected', n===name ? 'true' : 'false');}
-  });
+  var input=document.getElementById('tab-'+name);
+  if(input&&!input.checked){input.checked=true;onTabChange(name);}
+}
+function onTabChange(name){
   try{history.replaceState(null,'','#'+name);}catch(e){}
   window.scrollTo(0,0);
 }
+TAB_NAMES.forEach(function(n){
+  var input=document.getElementById('tab-'+n);
+  if(input)input.addEventListener('change',function(){if(input.checked)onTabChange(n);});
+});
 (function(){
   var h=(location.hash||'').replace('#','');
-  if(['game','video','manga','material','note','request'].indexOf(h)>=0){showTab(h);window.scrollTo(0,0);}
+  if(TAB_NAMES.indexOf(h)>=0&&h!=='game'){
+    var input=document.getElementById('tab-'+h);
+    if(input)input.checked=true;
+  }
 })();
 </script>
 </body>
