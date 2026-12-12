@@ -264,6 +264,18 @@
 }
 body:has(#motion-toggle:not(:checked)) .intro-hero{animation:none!important}
 
+/* はじめにカテゴリカードの小さいイメージ画像（カードの大きさは変えない） */
+.cards .card.start-cat{display:grid;grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:auto 1fr auto;
+  grid-template-areas:"title thumb" "body thumb" "btn btn";column-gap:14px}
+.start-cat h3{grid-area:title}
+.start-cat p{grid-area:body}
+.start-cat .btn{grid-area:btn}
+.card img.start-thumb{grid-area:thumb;width:104px;height:104px;object-fit:cover;border-radius:8px;align-self:start}
+@media(max-width:560px){
+  .cards .card.start-cat{grid-template-columns:minmax(0,1fr) 88px}
+  .card img.start-thumb{width:88px;height:88px}
+}
+
 /* はじめにタブ（7タブ） */
 .tabbar-7{grid-template-columns:repeat(7,minmax(0,1fr))}
 .tabbar-7 label{font-size:.84em;letter-spacing:.03em;padding-left:1px;padding-right:1px}
@@ -345,31 +357,37 @@ body:has(#motion-toggle:not(:checked)) .intro-hero{animation:none!important}
 
   <div class="card start-cat">
   <h3>GAME</h3>
+  <img class="start-thumb" src="yui-card6.jpg?v=20261205b" alt="由比の島のキャラクター" loading="lazy" decoding="async">
   <p>恋愛×ホラー『由比の島』や、AIが全部考えたシリーズ、無料の短編ホラーなど。ブラウザでそのまま遊べます。</p>
   <label class="btn" for="tab-game">ゲームを見る</label>
   </div>
   <div class="card start-cat">
   <h3>VIDEO</h3>
+  <img class="start-thumb" src="zunmeta-banner-crop.jpg?v=20261207a" alt="ずんめた雑学のバナー" loading="lazy" decoding="async">
   <p>ずんだもんと四国めたんの雑学・ニュースショートと、音楽・PVの制作例を置いています。</p>
   <label class="btn" for="tab-video">動画を見る</label>
   </div>
   <div class="card start-cat">
   <h3>MANGA</h3>
+  <img class="start-thumb" src="manga-09.jpg?v=20261206a" alt="4コマ漫画の1コマ目" loading="lazy" decoding="async">
   <p>ほのぼの系4コマ漫画、全20作品が読めます。</p>
   <label class="btn" for="tab-manga">漫画を読む</label>
   </div>
   <div class="card start-cat">
   <h3>MATERIAL</h3>
+  <img class="start-thumb" src="bg-pack-main.jpg?v=20261208a" alt="背景素材パックのメイン画像" loading="lazy" decoding="async">
   <p>TRPGやゲーム制作に使える背景素材です。山村や港町・離島など、場面違いも含めてまとめています。</p>
   <label class="btn" for="tab-material">素材を見る</label>
   </div>
   <div class="card start-cat">
   <h3>NOTE</h3>
+  <img class="start-thumb" src="note-mag.jpg" alt="noteマガジンのカバー" loading="lazy" decoding="async">
   <p>AIと一緒にいろいろ作ってきた、試行錯誤の記録です。無料の序章から読めます。</p>
   <label class="btn" for="tab-note">記録を読む</label>
   </div>
   <div class="card start-cat">
   <h3>REQUEST</h3>
+  <img class="start-thumb" src="logo-a.png" alt="etude工房のロゴ" loading="lazy" decoding="async">
   <p>動画編集や画像・HP作成、自動化など、できそうなことをまとめています。気軽に相談してください。</p>
   <label class="btn" for="tab-request">のぞいてみる</label>
   </div>
