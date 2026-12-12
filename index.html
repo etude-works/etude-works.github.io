@@ -248,12 +248,44 @@
   #panel-video>.cards:nth-of-type(2)>.card{animation-delay:280ms !important}
 
   /* 動きのON/OFFは上の「motion toggle」節で制御する（切替ボタンが唯一の入口） */
+
+/* ---------- はじめに ---------- */
+.intro-hero{position:relative;background:linear-gradient(120deg,#ffffff 55%,#e3f2fb);border:1px solid var(--line);border-left:6px solid var(--accent);padding:22px 24px 20px;margin:6px 0 18px;box-shadow:0 10px 26px rgba(0,151,196,.10);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));animation:cardIn var(--dur-standard) var(--ease-out) backwards}
+.intro-kicker{margin:0 0 4px;color:var(--accent-deep);font-size:.82em;font-weight:700;letter-spacing:.28em}
+.intro-hero h2{margin:0 0 8px;font-size:1.32em;line-height:1.45}
+.intro-hero p{margin:0;color:var(--sub);font-size:.95em;max-width:42em}
+.intro-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.intro-actions .btn{margin-top:0;cursor:pointer;font-weight:700}
+@media(max-width:560px){
+.intro-hero{padding:18px 16px 16px}
+.intro-hero h2{font-size:1.16em}
+.intro-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.intro-actions .btn{padding:11px 6px;font-size:.92em}
+}
+body:has(#motion-toggle:not(:checked)) .intro-hero{animation:none!important}
+
+/* はじめにタブ（7タブ） */
+.tabbar-7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.tabbar-7 label{font-size:.84em;letter-spacing:.03em;padding-left:1px;padding-right:1px}
+@media(max-width:560px){
+.tabbar-7{grid-template-columns:repeat(12,minmax(0,1fr))}
+.tabbar-7 label{grid-column:span 3;font-size:.78em;letter-spacing:0}
+.tabbar-7 label:nth-child(n+5){grid-column:span 4}
+}
+#tab-start:checked~.wrap #panel-start{display:block}
+#tab-start:checked~.tabbar-outer label[for="tab-start"]{background:var(--accent);color:#ffffff;z-index:1;animation:tabPop 300ms cubic-bezier(.34,1.56,.64,1)}
+#tab-start:focus-visible~.tabbar-outer label[for="tab-start"]{outline:3px solid var(--accent);outline-offset:2px}
+#tab-start:checked~.wrap #panel-start .card{animation:cardIn var(--dur-standard) var(--ease-out) backwards}
+#tab-start:checked~.wrap #panel-start .section-head{animation:headIn var(--dur-standard) var(--ease-out) backwards}
+#tab-start:checked~.wrap #panel-start .section-head::after{animation:headLine var(--dur-slow) var(--ease-out) 60ms backwards}
+.start-cat .btn{margin-top:auto;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
-<input class="tab-input" type="radio" name="hp-tab" id="tab-game" checked>
+<input class="tab-input" type="radio" name="hp-tab" id="tab-start" checked>
+<input class="tab-input" type="radio" name="hp-tab" id="tab-game">
 <input class="tab-input" type="radio" name="hp-tab" id="tab-video">
 <input class="tab-input" type="radio" name="hp-tab" id="tab-manga">
 <input class="tab-input" type="radio" name="hp-tab" id="tab-material">
@@ -282,7 +314,8 @@
   </header>
 </div>
 <div class="tabbar-outer"><div class="wrap">
-  <nav class="tabbar" aria-label="セクション切り替え">
+  <nav class="tabbar tabbar-7" aria-label="セクション切り替え">
+    <label for="tab-start">はじめに</label>
     <label for="tab-game">GAME</label>
     <label for="tab-video">VIDEO</label>
     <label for="tab-manga">MANGA</label>
@@ -292,6 +325,66 @@
   </nav>
 </div></div>
 <div class="wrap" style="padding-top:2px">
+
+
+  <section class="tabpanel" id="panel-start" aria-label="はじめに">
+  <div class="cards">
+  <h3 class="section-head">はじめに</h3>
+
+  <div class="intro-hero wide-card" style="margin-top:0">
+  <p class="intro-kicker">ようこそ</p>
+  <h2>AIと一緒に、いろいろ作っている個人の工房です。</h2>
+  <p>ブラウザでそのまま遊べるゲーム、毎日投稿のショート動画、4コマ漫画、背景素材、制作の記録などを置いています。</p>
+  <div class="intro-actions">
+  <label class="btn main" for="tab-game">▶ 無料のゲームで遊ぶ</label>
+  <label class="btn" for="tab-video">動画・漫画を見る</label>
+  </div>
+  </div>
+
+  <h3 class="section-head">ここにあるもの</h3>
+
+  <div class="card start-cat">
+  <h3>GAME</h3>
+  <p>恋愛×ホラー『由比の島』や、AIが全部考えたシリーズ、無料の短編ホラーなど。ブラウザでそのまま遊べます。</p>
+  <label class="btn" for="tab-game">ゲームを見る</label>
+  </div>
+  <div class="card start-cat">
+  <h3>VIDEO</h3>
+  <p>ずんだもんと四国めたんの雑学・ニュースショートと、音楽・PVの制作例を置いています。</p>
+  <label class="btn" for="tab-video">動画を見る</label>
+  </div>
+  <div class="card start-cat">
+  <h3>MANGA</h3>
+  <p>ほのぼの系4コマ漫画、全20作品が読めます。</p>
+  <label class="btn" for="tab-manga">漫画を読む</label>
+  </div>
+  <div class="card start-cat">
+  <h3>MATERIAL</h3>
+  <p>TRPGやゲーム制作に使える背景素材です。山村や港町・離島など、場面違いも含めてまとめています。</p>
+  <label class="btn" for="tab-material">素材を見る</label>
+  </div>
+  <div class="card start-cat">
+  <h3>NOTE</h3>
+  <p>AIと一緒にいろいろ作ってきた、試行錯誤の記録です。無料の序章から読めます。</p>
+  <label class="btn" for="tab-note">記録を読む</label>
+  </div>
+  <div class="card start-cat">
+  <h3>REQUEST</h3>
+  <p>動画編集や画像・HP作成、自動化など、できそうなことをまとめています。気軽に相談してください。</p>
+  <label class="btn" for="tab-request">のぞいてみる</label>
+  </div>
+
+  <h3 class="section-head">AI制作について</h3>
+
+  <div class="card wide-card">
+  <p>ここにあるものは、このHPも含めて、ぜんぶAIで作ったものです！</p>
+  <p>ゲームも動画も漫画も素材も、「AIと一緒にどこまで作れるかな？」の実験であり、自分用の実績解除の記録でもあります。作っては残し、残しては次を作る。そんな工房です。</p>
+  <div class="actions">
+  <label class="btn main" for="tab-game" style="cursor:pointer">作品を見てみる</label>
+  </div>
+  </div>
+  </div>
+  </section>
 
   <section class="tabpanel" id="panel-game" aria-label="game">
     <div class="cards">
@@ -516,8 +609,6 @@
     <p class="request-note">qwerty807426@gmail.com</p>
   </section>
 
-  <p class="declare">このサイト自体も含め、ここにある作品はすべてAIで制作したものです</p>
-
   <footer>
     <p><a href="privacy.html">プライバシーポリシー</a> / <a href="terms.html">利用規約</a></p>
     <p>(c) etude</p>
@@ -580,7 +671,7 @@ document.querySelectorAll('img[data-zoom]').forEach(function(img){
 })();
 </script>
 <script>
-var TAB_NAMES=['game','video','manga','material','note','request'];
+var TAB_NAMES=['start','game','video','manga','material','note','request'];
 function showTab(name){
   var input=document.getElementById('tab-'+name);
   if(input&&!input.checked){input.checked=true;onTabChange(name);}
@@ -595,7 +686,7 @@ TAB_NAMES.forEach(function(n){
 });
 (function(){
   var h=(location.hash||'').replace('#','');
-  if(TAB_NAMES.indexOf(h)>=0&&h!=='game'){
+  if(TAB_NAMES.indexOf(h)>=0&&h!=='start'){
     var input=document.getElementById('tab-'+h);
     if(input)input.checked=true;
   }
