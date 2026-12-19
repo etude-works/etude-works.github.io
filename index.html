@@ -291,6 +291,24 @@ body:has(#motion-toggle:not(:checked)) .intro-hero{animation:none!important}
 #tab-start:checked~.wrap #panel-start .section-head{animation:headIn var(--dur-standard) var(--ease-out) backwards}
 #tab-start:checked~.wrap #panel-start .section-head::after{animation:headLine var(--dur-slow) var(--ease-out) 60ms backwards}
 .start-cat .btn{margin-top:auto;cursor:pointer}
+
+/* ---------- Anime.js motion (preview-approved 2026-12-20) ---------- */
+.shop-name .ch{display:inline-block;white-space:pre;will-change:transform,opacity}
+.tabbar{position:relative}
+.tab-indicator{position:absolute;left:0;top:0;z-index:2;pointer-events:none;opacity:0;
+  border:2px solid #16324f;background:rgba(111,224,255,.14);
+  box-shadow:0 2px 6px rgba(10,16,36,.18);
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.tab-indicator::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+  background:linear-gradient(90deg,#a8ecff,#5fd9fa)}
+/* Anime.js が動く環境では登場振り付けをJS側に任せ、CSS版と二重に走らせない。
+   JS無効・読み込み失敗時は従来CSSのまま本文が見える。 */
+html.anime-motion .tabpanel .card,
+html.anime-motion .tabpanel .section-head,
+html.anime-motion .intro-hero,
+html.anime-motion .tabbar label{animation:none !important}
+body:has(#motion-toggle:not(:checked)) .tab-indicator{opacity:0 !important}
+body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;opacity:1 !important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
@@ -716,6 +734,157 @@ TAB_NAMES.forEach(function(n){
     var input=document.getElementById('tab-'+h);
     if(input)input.checked=true;
   }
+})();
+</script>
+<script src="anime.umd.min.js?v=5.1.0"></script>
+<script>
+/* Anime.js v5.1.0 (MIT, local bundle) — heading letters, tab indicator,
+   tab choreography and scroll reveal. Motion follows the footer toggle
+   (initial ON; a saved OFF choice is respected). No reduced-motion stop:
+   the toggle is the only switch, same as the rest of this page. */
+(function(){
+  if(typeof anime==="undefined"||!anime.animate)return;
+  var toggle=document.getElementById('motion-toggle');
+  var motionOn=function(){return !toggle||toggle.checked;};
+  document.documentElement.classList.add('anime-motion');
+  var running=[];
+  function track(a){running.push(a);return a;}
+  function stopAll(){
+    running.forEach(function(a){try{a.pause();}catch(e){}});
+    running=[];
+    document.querySelectorAll('.shop-name .ch,.tabpanel .card,.tabpanel .section-head,.tabpanel .btn')
+      .forEach(function(el){el.style.opacity='';el.style.transform='';});
+  }
+
+  /* --- heading: one letter at a time --- */
+  var shop=document.querySelector('.shop-name');
+  var chars=[];
+  if(shop){
+    shop.setAttribute('aria-label',shop.textContent.replace(/\s+/g,' ').trim());
+    shop.querySelectorAll('span').forEach(function(span){
+      var text=span.textContent;span.textContent='';span.setAttribute('aria-hidden','true');
+      text.split('').forEach(function(c){
+        var s=document.createElement('span');s.className='ch';s.textContent=c;
+        span.appendChild(s);chars.push(s);
+      });
+    });
+    if(motionOn()&&chars.length){
+      track(anime.animate(chars,{
+        opacity:[0,1],y:[38,0],rotate:[-6,0],scale:[.8,1],
+        delay:anime.stagger(85,{start:380}),duration:650,ease:'outCubic'
+      }));
+    }
+  }
+
+  /* --- tab indicator: a frame that slides between tabs --- */
+  var nav=document.querySelector('.tabbar');
+  var indicator=null;
+  function checkedName(){
+    var c=document.querySelector('input[name="hp-tab"]:checked');
+    return c?c.id.replace('tab-',''):'start';
+  }
+  function placeIndicator(name,animateIt){
+    if(!nav||!indicator)return;
+    var label=nav.querySelector('label[for="tab-'+name+'"]');
+    if(!label)return;
+    var nr=nav.getBoundingClientRect(),lr=label.getBoundingClientRect();
+    var x=lr.left-nr.left,y=lr.top-nr.top;
+    indicator.style.width=lr.width+'px';
+    indicator.style.height=lr.height+'px';
+    if(animateIt&&motionOn()){
+      indicator.style.opacity='1';
+      track(anime.animate(indicator,{
+        x:x,y:y,duration:700,ease:'outCubic',
+        onComplete:function(){
+          if(motionOn())track(anime.animate(indicator,{
+            scale:[1.03,.985,1],duration:260,ease:'outCubic'}));
+        }
+      }));
+    }else{
+      indicator.style.transform='translate('+x+'px,'+y+'px)';
+      indicator.style.opacity=motionOn()?'1':'0';
+    }
+  }
+  if(nav){
+    indicator=document.createElement('div');
+    indicator.className='tab-indicator';
+    indicator.setAttribute('aria-hidden','true');
+    nav.appendChild(indicator);
+    requestAnimationFrame(function(){placeIndicator(checkedName(),false);});
+    var resizeTimer=null;
+    window.addEventListener('resize',function(){
+      clearTimeout(resizeTimer);
+      resizeTimer=setTimeout(function(){placeIndicator(checkedName(),false);},120);
+    });
+  }
+
+  /* --- choreography + scroll reveal --- */
+  var revealed=new WeakSet();
+  function inView(el){
+    var r=el.getBoundingClientRect();
+    return r.bottom>0&&r.top<window.innerHeight;
+  }
+  function revealBatch(els,baseDelay){
+    var fresh=els.filter(function(el){return !revealed.has(el);});
+    fresh.forEach(function(el){revealed.add(el);});
+    if(!fresh.length||!motionOn())return;
+    track(anime.animate(fresh,{
+      opacity:[0,1],y:[40,0],scale:[.95,1],
+      delay:function(el,i){return baseDelay+Math.min(i,6)*70;},
+      duration:620,ease:'outCubic'
+    }));
+  }
+  var observer=('IntersectionObserver' in window)?new IntersectionObserver(function(entries){
+    var batch=[];
+    entries.forEach(function(en){
+      if(en.isIntersecting){batch.push(en.target);observer.unobserve(en.target);}
+    });
+    if(batch.length)revealBatch(batch,0);
+  },{threshold:.1}):null;
+  function observePanel(panel){
+    if(!observer||!panel)return;
+    panel.querySelectorAll('.card,.section-head').forEach(function(el){
+      if(!revealed.has(el))observer.observe(el);
+    });
+  }
+  function choreograph(name){
+    var panel=document.getElementById('panel-'+name);
+    if(!panel)return;
+    var heads=Array.prototype.filter.call(
+      panel.querySelectorAll('.section-head'),inView);
+    heads.forEach(function(el){revealed.add(el);});
+    if(motionOn()&&heads.length){
+      track(anime.animate(heads,{
+        opacity:[0,1],x:[-16,0],duration:560,ease:'outCubic'}));
+    }
+    var cards=Array.prototype.filter.call(
+      panel.querySelectorAll('.card,.intro-hero'),inView);
+    revealBatch(cards,90);
+    var btns=Array.prototype.filter.call(
+      panel.querySelectorAll('.intro-actions .btn,.actions .btn'),inView);
+    if(motionOn()&&btns.length){
+      track(anime.animate(btns,{
+        opacity:[0,1],y:[12,0],
+        delay:function(el,i){return 380+Math.min(i,4)*60;},
+        duration:460,ease:'outCubic'}));
+    }
+    observePanel(panel);
+  }
+
+  TAB_NAMES.forEach(function(n){
+    var input=document.getElementById('tab-'+n);
+    if(input)input.addEventListener('change',function(){
+      if(!input.checked)return;
+      placeIndicator(n,true);
+      choreograph(n);
+    });
+  });
+  if(toggle)toggle.addEventListener('change',function(){
+    if(motionOn()){placeIndicator(checkedName(),false);}
+    else{stopAll();if(indicator)indicator.style.opacity='0';}
+  });
+
+  choreograph(checkedName());
 })();
 </script>
 </body>
