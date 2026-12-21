@@ -44,7 +44,7 @@
   }
   header{text-align:center;margin-bottom:22px}
   .icon{
-    width:74px;height:74px;margin:0 auto 12px;
+    width:88px;height:88px;object-fit:cover;margin:0 auto 12px;
     border-radius:50%;
     background:linear-gradient(145deg,#ffd9a8,#ffb877);
     display:flex;align-items:center;justify-content:center;
@@ -146,7 +146,7 @@
   <p class="pr">PR｜アフィリエイト広告を利用しています</p>
 
   <header>
-    <div class="icon" aria-hidden="true">🏠</div>
+    <img class="icon" src="icon.png" alt="暮らしの雑学">
     <h1>暮らしの雑学</h1>
     <p class="handle">@zunmeta_kurashi</p>
     <p class="lead">動画で紹介した、暮らしが少し楽になるグッズのまとめです。<br>
@@ -171,7 +171,7 @@
           <img src="https://thumbnail.image.rakuten.co.jp/@0_mall/curtain-ya/cabinet/hato-colore001.jpg?_ex=400x400" alt="ハト目カーテン 間仕切り・断熱・遮光1級" loading="lazy">
         </div>
         <div class="body">
-          <div class="meta"><span class="tag">寒さ対策</span><span class="date">2026年12月22日紹介</span></div>
+          <div class="meta"><span class="tag">寒さ対策</span><span class="date" data-date="2026-12-22">2026年12月22日紹介</span></div>
           <h3>ハト目カーテン 間仕切り・断熱・遮光1級</h3>
           <p class="desc">窓際や出入り口の冷たい空気をさえぎる間仕切りカーテン。突っ張り棒は別売りです。</p>
           <ul class="checks">
@@ -195,7 +195,7 @@
           <img src="https://thumbnail.image.rakuten.co.jp/@0_mall/h2brothers/cabinet/medical/portabletoilet01r4.jpg?_ex=400x400" alt="非常用トイレ 凝固剤セット" loading="lazy">
         </div>
         <div class="body">
-          <div class="meta"><span class="tag">防災・備蓄</span><span class="date">2026年12月28日紹介</span></div>
+          <div class="meta"><span class="tag">防災・備蓄</span><span class="date" data-date="2026-12-28">2026年12月28日紹介</span></div>
           <h3>非常用トイレ 凝固剤セット（ONE STEP）</h3>
           <p class="desc">断水時でも便座にかぶせて使える非常用トイレ。便座本体は含まれません。</p>
           <ul class="checks">
@@ -219,7 +219,7 @@
           <img src="https://thumbnail.image.rakuten.co.jp/@0_mall/tetuya/cabinet/prom261124/g9895v41207.jpg?_ex=400x400" alt="折りたたみ宅配ボックス" loading="lazy">
         </div>
         <div class="body">
-          <div class="meta"><span class="tag">宅配・防犯</span><span class="date">2026年12月23日紹介</span></div>
+          <div class="meta"><span class="tag">宅配・防犯</span><span class="date" data-date="2026-12-23">2026年12月23日紹介</span></div>
           <h3>折りたたみ宅配ボックス（和宅良品）</h3>
           <p class="desc">不在でも玄関先で受け取れるソフトタイプ。使わないときは薄く畳めます。</p>
           <ul class="checks">
@@ -237,7 +237,7 @@
           <img src="https://thumbnail.image.rakuten.co.jp/@0_mall/starfocus/cabinet/03921514/securitybuzzer/buzzer_slide-01.jpg?_ex=400x400" alt="防犯ブザー LEDライト付き" loading="lazy">
         </div>
         <div class="body">
-          <div class="meta"><span class="tag">宅配・防犯</span><span class="date">2026年12月25日紹介</span></div>
+          <div class="meta"><span class="tag">宅配・防犯</span><span class="date" data-date="2026-12-25">2026年12月25日紹介</span></div>
           <h3>防犯ブザー LEDライト付き（スマホメモリ専門スターフォーカス）</h3>
           <p class="desc">最大130dBの大音量で周囲に知らせる防犯ブザー。約40gでバッグに付けやすいサイズです。</p>
           <ul class="checks">
@@ -263,7 +263,10 @@
       <span class="t">Instagram「暮らしの雑学」</span>
       <span class="s">紹介した商品の投稿はこちら</span>
     </a>
-    <!-- YouTube「ずんめた雑学」のチャンネルURL確認後にボタン化する -->
+    <a class="link-btn" href="https://www.youtube.com/@%E3%81%9A%E3%82%93%E3%82%81%E3%81%9F%E9%9B%91%E5%AD%A6ch" target="_blank" rel="noopener">
+      <span class="t">YouTube「ずんめた雑学」</span>
+      <span class="s">暮らしの雑学を毎日配信中</span>
+    </a>
   </div>
 
   <footer>
@@ -273,5 +276,11 @@
   </footer>
 
 </div>
+<script>
+document.querySelectorAll('.date[data-date]').forEach(function(el){
+  var d=new Date(el.dataset.date+'T20:00:00+09:00');
+  if(new Date()<d){ el.textContent=el.textContent.replace('紹介','紹介予定'); }
+});
+</script>
 </body>
 </html>
