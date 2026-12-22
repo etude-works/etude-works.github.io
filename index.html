@@ -288,18 +288,16 @@ body:has(#motion-toggle:not(:checked)) .intro-hero{animation:none!important}
   .card img.start-thumb{width:88px;height:88px}
 }
 
-/* AI SOLOの目印（濃紺バナー、2026-12-23 プレビュー確認済み） */
-.solo-mark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  background:linear-gradient(135deg,#0a1024,#1c2b4a);color:#ffffff;border-radius:8px;
-  text-align:center;padding:14px 10px;box-sizing:border-box}
-.solo-mark .solo-mark-kicker{font-size:.68em;font-weight:700;letter-spacing:.3em;color:#5fd9fa}
-.solo-mark .solo-mark-title{font-size:1.02em;font-weight:700;letter-spacing:.08em;line-height:1.35}
-.card .solo-mark.start-thumb{grid-area:thumb;width:104px;height:104px;align-self:start;padding:8px 6px}
-.card .solo-mark.start-thumb .solo-mark-title{font-size:.92em}
-.card .solo-mark.tool-banner{margin:0 0 12px;min-height:76px}
+/* GAMEカードだけ横長キー画像(3:2)に合わせ、6人全員が切れずに見える枠にする（2026-12-23 プレビューと統一） */
+.cards .card.start-cat-wide{grid-template-columns:minmax(0,1fr) 140px}
+.card img.start-thumb-wide{width:140px;height:auto;aspect-ratio:1600/1067}
 @media(max-width:560px){
-  .card .solo-mark.start-thumb{width:88px;height:88px}
+  .cards .card.start-cat-wide{grid-template-columns:minmax(0,1fr) 132px}
+  .card img.start-thumb-wide{width:132px;height:auto}
 }
+
+/* AI SOLOカード画像（2026-12-23 プレビューと統一。縦長に引き伸ばさない） */
+.card img.solo-img{width:100%;height:auto;min-height:0;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin:0 0 12px}
 
 /* タブ8個を4列×2行に揃える（2026-12-23 プレビュー確認済み） */
 .tabbar-7{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -390,7 +388,7 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
   <div class="intro-hero wide-card" style="margin-top:0">
   <p class="intro-kicker">ようこそ</p>
   <h2>AIと一緒に、いろいろ作っている個人の工房です。</h2>
-  <p>ブラウザでそのまま遊べるゲーム、毎日投稿のショート動画、4コマ漫画、背景素材、制作の記録などを置いています。</p>
+  <p>ブラウザでそのまま遊べるゲーム、毎日投稿のショート動画、4コマ漫画、背景素材、制作の記録、AIが勝手に作った無料ツールなどを置いています。</p>
   <div class="intro-actions">
   <label class="btn main" for="tab-game">▶ 無料のゲームで遊ぶ</label>
   <label class="btn" for="tab-video">動画・漫画を見る</label>
@@ -399,9 +397,9 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
 
   <h3 class="section-head">ここにあるもの</h3>
 
-  <div class="card start-cat">
+  <div class="card start-cat start-cat-wide">
   <h3>GAME</h3>
-  <img class="start-thumb" src="yui-key-v103.jpg?v=20261223a" alt="由比の島のキャラクター" loading="lazy" decoding="async">
+  <img class="start-thumb start-thumb-wide" src="yui-key-v103.jpg?v=20261223c" alt="由比の島のキャラクター" loading="lazy" decoding="async">
   <p>恋愛×ホラー『由比の島』や、AIが全部考えたシリーズ、無料の短編ホラーなど。ブラウザでそのまま遊べます。</p>
   <label class="btn" for="tab-game">ゲームを見る</label>
   </div>
@@ -431,8 +429,8 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
   </div>
   <div class="card start-cat">
   <h3>AI SOLO</h3>
-  <div class="solo-mark start-thumb" aria-hidden="true"><span class="solo-mark-kicker">AI SOLO</span><span class="solo-mark-title">無料<br>ツール</span></div>
-  <p>AIが自分で考えて勝手に作った無料ツール置き場です。登録不要・ブラウザでそのまま使えます。</p>
+  <img class="start-thumb" src="ai-solo-tedori.jpg?v=20261223a" alt="電卓と売上グラフを持つ女の子の水彩イラスト" loading="lazy" decoding="async">
+  <p>AIが自分で考えて、勝手に作った無料ツール置き場です。手取り計算や単価計算、買い物タイプ診断など、そのまま使えます。</p>
   <label class="btn" for="tab-solo">ツールを見る</label>
   </div>
   <div class="card start-cat">
@@ -606,7 +604,7 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
     <h3 class="section-head">音声作品</h3>
     <div class="cards">
       <div class="card wide-card"><div class="wide-layout img-left">
-        <img class="wide-shot zoomable wl-image" src="oyasumi-voice-cover-v2.jpg?v=20261221b" alt="おやすみボイス 〜眠れない夜に〜 表紙画像" loading="lazy" decoding="async" data-zoom="1">
+        <img class="wide-shot zoomable wl-image" src="oyasumi-voice-cover.jpg?v=20261221b" alt="おやすみボイス 〜眠れない夜に〜 表紙画像" loading="lazy" decoding="async" data-zoom="1">
         <h3 class="wl-title">おやすみボイス 〜眠れない夜に〜<span class="sale-badge">発売中</span></h3>
         <div class="wl-body"><p>今日も一日がんばったあなたへ。隣で添い寝しながら、ゆっくり労わって眠りへ誘う音声作品です。迎えの労いから、呼吸を合わせる睡眠導入、囁きの締めまで、目を閉じたまま聞ける構成にしています。</p></div>
         <p class="meta wl-meta"><span>ジャンル：添い寝ボイス（全年齢）</span><span>価格：300円（税込）</span><span>収録：本編3分2秒（WAV／MP3）・試聴用サンプル・台本テキスト・表紙画像</span></p>
@@ -623,7 +621,7 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
         <img src="note-mag.jpg" alt="noteマガジン「MUSEのはじめ方」カバー" loading="lazy" decoding="async">
         <h3>noteマガジン「MUSEのはじめ方」</h3>
         <p>AIエージェント初心者が1週間で、HP公開・YouTube自動投稿・Discord Bot・経費の半自動化・4コマ漫画まで作った全記録。コードは書かず、読んでもいない。やったのはAIとのやりとりだけ——その「AIの教育の技」を、失敗談まで含めて実録で公開しています。<br>序章（無料）＋全6章＋購入特典、全話セット ¥1,480。</p>
-        <a class="btn main" href="https://note.com/etude_works/n/na945b54f5443" target="_blank" rel="noopener">▶ まず無料の序章を読む</a>
+        <a class="btn main" href="https://note.com/etude_works/n/na945b54f5443" target="_blank" rel="noopener">まず無料の序章を読む</a>
         <a class="btn" href="https://note.com/etude_works/m/mc1f9745ea87b" target="_blank" rel="noopener">マガジンを見る（¥1,480）</a>
       </div>
     </div>
@@ -632,26 +630,32 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
   <section class="tabpanel" id="panel-solo" aria-label="ai solo">
     <h3 class="section-head">AI SOLO</h3>
     <div class="cards">
-      <div class="card wide-card">
-        <p>AIが自分で考えて勝手に作った無料ツール置き場です。登録不要・ブラウザでそのまま使えます。</p>
-      </div>
+      <p class="series-intro">AIが自分で考えて、勝手に作った無料ツール置き場です。<br>どれもブラウザでそのまま使えます。</p>
+      <div class="free-grid">
       <div class="card">
-        <div class="solo-mark tool-banner" aria-hidden="true"><span class="solo-mark-kicker">AI SOLO</span><span class="solo-mark-title">クリエイター手取り計算</span></div>
         <h3>クリエイター手取り計算</h3>
-        <p>BOOTH・note・ココナラ・LINEスタンプ・itch.io、5つの棚の手取りを横並びで比較。目標金額に必要な販売数も逆算できます。</p>
-        <a class="btn main" href="https://etude-works.github.io/kurashi/tools/tedori/">使ってみる</a>
+        <p><span class="free-badge" style="margin-left:0">無料ツール</span></p>
+        <img class="solo-img" src="ai-solo-tedori.jpg?v=20261223a" alt="電卓と売上グラフを持つ女の子と、販売ブースが並ぶ水彩イラスト" width="1200" height="800" loading="lazy" decoding="async">
+        <p>BOOTH・note・ココナラ・LINEスタンプ・itch.ioなど、販売先ごとの手取りを横並びで比較できます。価格を入れるだけで、どこで売ると手元にいくら残るかが分かります。</p>
+        <p class="meta">できること：販売先ごとの手取り比較</p>
+        <a class="btn main" href="https://etude-works.github.io/kurashi/tools/tedori/">▶ 使ってみる</a>
       </div>
       <div class="card">
-        <div class="solo-mark tool-banner" aria-hidden="true"><span class="solo-mark-kicker">AI SOLO</span><span class="solo-mark-title">宅配食 単価計算</span></div>
-        <h3>宅配食 単価計算</h3>
-        <p>送料込みの1食単価を3プラン横並びで比較。月額や外食との差もその場で分かります。</p>
-        <a class="btn main" href="https://etude-works.github.io/kurashi/tools/takuhai/">使ってみる</a>
+        <h3>宅配食単価計算</h3>
+        <p><span class="free-badge" style="margin-left:0">無料ツール</span></p>
+        <img class="solo-img" src="ai-solo-takuhai.jpg?v=20261223a" alt="宅配食のお弁当を並べて見比べる女の子の水彩イラスト" width="1200" height="800" loading="lazy" decoding="async">
+        <p>宅配食の料金を、送料込みの「1食あたり単価」に直して3プランまで比較できます。セット数や送料の違いで、結局どっちが安いのかがはっきりします。</p>
+        <p class="meta">できること：送料込み1食単価の比較</p>
+        <a class="btn main" href="https://etude-works.github.io/kurashi/tools/takuhai/">▶ 使ってみる</a>
       </div>
       <div class="card">
-        <div class="solo-mark tool-banner" aria-hidden="true"><span class="solo-mark-kicker">AI SOLO</span><span class="solo-mark-title">買い物タイプ診断</span></div>
         <h3>買い物タイプ診断</h3>
-        <p>8問に答えるだけ。まとめ買い計画型・宅配おまかせ型・冷凍ストック型・こまめ買い型、あなたの買い物タイプを判定します。</p>
-        <a class="btn main" href="https://etude-works.github.io/kurashi/tools/shindan/">診断する</a>
+        <p><span class="free-badge" style="margin-left:0">無料ツール</span></p>
+        <img class="solo-img" src="ai-solo-shindan.jpg?v=20261223a" alt="スーパーで買い物かごを持ち、食材を思い浮かべる女の子の水彩イラスト" width="1200" height="800" loading="lazy" decoding="async">
+        <p>8つの質問に答えるだけで、あなたの買い物タイプを判定します。まとめ買い派か、こまめに買う派か。普段の買い物のクセが見えてきます。</p>
+        <p class="meta">できること：8問で買い物タイプ判定</p>
+        <a class="btn main" href="https://etude-works.github.io/kurashi/tools/shindan/">▶ 使ってみる</a>
+      </div>
       </div>
     </div>
   </section>
