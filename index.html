@@ -99,7 +99,7 @@
   body:has(#motion-toggle:not(:checked)) .zoomable:hover,
   body:has(#motion-toggle:not(:checked)) .card:hover,
   body:has(#motion-toggle:not(:checked)) #lb img{transform:none !important}
-  body:has(#motion-toggle:not(:checked)) .swap .demon{opacity:0 !important}
+  body:has(#motion-toggle:not(:checked)) .swap .demon{opacity:0 !important;animation:none !important}
 
   /* ---------- sections & cards ---------- */
   .tabpanel{margin-top:10px}
@@ -149,8 +149,20 @@
   @media(hover:hover) and (pointer:fine){.zoomable:hover{position:relative;z-index:1;transform:scale(1.07)}}
   .swap{position:relative;display:block}
   .swap img{margin-bottom:0}
-  .swap .demon{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
-  .swap.on .demon{opacity:1}
+  .swap .demon{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0}
+  /* 化け物演出（2026-12-23 プレビュー確認済み）: GAMEタブに遷移してから4秒後に
+     点滅しながら現れ、約2秒表示して点滅しながら消える。周期8.2秒。
+     アニメーションはGAMEタブ選択中だけ付くので、他タブ滞在中は進まず、
+     戻ると最初から測り直す。白閃光なし。prefers-reduced-motionでも点滅し、
+     止めるのは動きOFFトグルだけ。 */
+  #tab-game:checked~.wrap .swap .demon{animation:demonFlicker 8.2s linear infinite}
+  @keyframes demonFlicker{
+    0%,48.7%{opacity:0}
+    48.8%{opacity:1}49.8%{opacity:0}50.7%{opacity:1}51.7%{opacity:0}52.7%{opacity:1}
+    53.7%,68.3%{opacity:1}
+    69.3%{opacity:0}70.2%{opacity:1}71.2%{opacity:0}72.2%{opacity:1}
+    73.2%,100%{opacity:0}
+  }
   .sample-thumb{width:100%;height:120px;object-fit:cover;object-position:top;border-radius:8px;cursor:zoom-in;margin-top:12px;border:1px solid var(--line)}
   .sample-thumb.yt{height:auto;aspect-ratio:16/9}
   .sample-thumb.full{height:auto;object-fit:contain}
@@ -276,13 +288,12 @@ body:has(#motion-toggle:not(:checked)) .intro-hero{animation:none!important}
   .card img.start-thumb{width:88px;height:88px}
 }
 
-/* はじめにタブ（7タブ） */
-.tabbar-7{grid-template-columns:repeat(7,minmax(0,1fr))}
-.tabbar-7 label{font-size:.84em;letter-spacing:.03em;padding-left:1px;padding-right:1px}
+/* タブ8個を4列×2行に揃える（2026-12-23 プレビュー確認済み） */
+.tabbar-7{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabbar-7 label{font-size:.9em;letter-spacing:.05em;padding-left:1px;padding-right:1px}
 @media(max-width:560px){
-.tabbar-7{grid-template-columns:repeat(12,minmax(0,1fr))}
-.tabbar-7 label{grid-column:span 3;font-size:.78em;letter-spacing:0}
-.tabbar-7 label:nth-child(n+5){grid-column:span 4}
+.tabbar-7{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabbar-7 label{font-size:.78em;letter-spacing:0}
 }
 #tab-start:checked~.wrap #panel-start{display:block}
 #tab-start:checked~.tabbar-outer label[for="tab-start"]{background:var(--accent);color:#ffffff;z-index:1;animation:tabPop 300ms cubic-bezier(.34,1.56,.64,1)}
@@ -746,15 +757,6 @@ document.querySelectorAll('img[data-zoom]').forEach(function(img){
     if(e.key==='Enter'||e.key===' '){e.preventDefault();showSample(img.src,img.alt);}
   });
 });
-</script>
-<script>
-(function(){
-  var sw=document.querySelector('.swap');
-  if(!sw)return;
-  /* 動きOFF時はCSS側で悪魔画像を隠す（.swap .demon の opacity:0） */
-  var showDemon=function(){sw.classList.add('on');setTimeout(function(){sw.classList.remove('on')},2000)};
-  setTimeout(function(){showDemon();setInterval(showDemon,8200)},5000);
-})();
 </script>
 <script>
 var TAB_NAMES=['start','game','video','manga','material','note','request'];
