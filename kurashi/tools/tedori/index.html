@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クリエイター手取り計算ツール｜BOOTH・note・ココナラ・LINEスタンプ・itch.io 横並び比較</title>
+<meta name="description" content="販売価格を入れるだけで、BOOTH・note・ココナラ コンテンツマーケット・LINEスタンプ・itch.ioで1件売れたときの手取りと、目標金額に必要な販売数を横並びで計算できる無料ツールです。">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2333;--mut:#5b6478;--acc:#3b6fe0;--line:#dde2ee;--good:#0a7d4f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:8px 0 4px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+input,select{width:100%;font-size:18px;padding:10px;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-size:13px;font-weight:600}
+.best{color:var(--good);font-weight:700}
+.note{font-size:13px;color:var(--mut)}
+.bar{height:8px;background:#e8ecf6;border-radius:4px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--acc)}
+@media(max-width:640px){table{font-size:13px}.bar{display:none}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>クリエイター手取り計算ツール</h1>
+<p class="sub">同じ価格で売っても、棚によって手元に残る額はかなり違います。価格を入れるだけで5つの棚を横並びで比べられます。登録不要・無料・入力した数字はどこにも送信されません。</p>
+
+<div class="card">
+<div class="inputs">
+<div><label for="price">販売価格（円）</label><input id="price" type="number" value="1000" min="0" step="10"></div>
+<div><label for="qty">販売数（件）</label><input id="qty" type="number" value="10" min="0" step="1"></div>
+<div><label for="target">目標の手取り（円）</label><input id="target" type="number" value="10000" min="0" step="1000"></div>
+<div><label for="pay">noteの購入者の支払い方法</label>
+<select id="pay">
+<option value="0.05" selected>クレジットカード（事務手数料5%）</option>
+<option value="0.065">PayPal（6.5%）</option>
+<option value="0.07">PayPay・Amazon Pay（7%）</option>
+<option value="0.10">noteポイント（10%）</option>
+<option value="0.15">携帯キャリア決済（15%）</option>
+</select></div>
+<div><label for="rate">itch.io換算レート（1ドル＝何円）</label><input id="rate" type="number" value="150" min="1" step="1"></div>
+</div>
+</div>
+
+<div class="card">
+<table>
+<thead><tr><th>棚</th><th>手数料の形</th><th>1件の手取り</th><th></th><th>販売数ぶんの合計</th><th>目標に必要な件数</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p class="note" id="bestline"></p>
+</div>
+
+<div class="card">
+<h2 style="font-size:18px;margin-top:0">逆算：1件でこの手取りがほしい場合の価格</h2>
+<div class="inputs"><div><label for="want">ほしい手取り（円／1件）</label><input id="want" type="number" value="1000" min="0" step="100"></div></div>
+<table><thead><tr><th>棚</th><th>必要な販売価格の目安</th></tr></thead><tbody id="rev"></tbody></table>
+</div>
+
+<div class="card note">
+<h2 style="font-size:16px;color:var(--ink);margin-top:0">計算の前提（2026年12月22日確認）</h2>
+<ul>
+<li>BOOTH（ダウンロード販売）：サービス利用料＝価格×5.6%＋45円（1円未満切り上げ）。振込手数料（3万円未満200円／3万円以上300円、PayPalは無料）は含みません。</li>
+<li>note（有料記事）：事務手数料（支払い方法で5〜15%）を引いた残りにプラットフォーム利用料10%。振込手数料1回270円は含みません。</li>
+<li>ココナラ コンテンツマーケット：販売手数料22%（税込）。購入者側にも5.5%のサービス手数料が上乗せされます。振込手数料（3,000円未満160円／以上は無料）は含みません。</li>
+<li>LINEスタンプ：分配額は「売上からApple・Google等の手数料30%を引いた額の50%」＝価格の約35%。送金手数料495円・源泉徴収は含みません。価格は決まった段階から選ぶ形式のため、逆算は目安です。</li>
+<li>itch.io：取り分は自分で0〜100%設定でき、初期値は10%。決済手数料は1件あたり約2.9%＋0.30ドル。円換算は入力レートによる目安で、為替・源泉徴収は含みません。</li>
+</ul>
+<p>手数料は改定されることがあります。出品前に各サービスの公式案内で最新の料率を確認してください。このツールは目安の計算であり、収入を保証するものではありません。</p>
+</div>
+</div>
+<script>
+const yen=n=>Math.round(n).toLocaleString("ja-JP")+"円";
+function calc(price,pay,rate){
+  const boothFee=Math.ceil(price*0.056)+45;
+  const noteJimu=Math.floor(price*pay);
+  const notePlat=Math.floor((price-noteJimu)*0.10);
+  const cocoFee=Math.round(price*0.22);
+  const lineTake=price*0.35;
+  const usd=price/rate;
+  const itchTakeUsd=usd-usd*0.10-(usd*0.029+0.30);
+  return [
+    {name:"BOOTH（ダウンロード）",form:"5.6%＋45円",take:price-boothFee},
+    {name:"note（有料記事）",form:"事務手数料＋残りの10%",take:price-noteJimu-notePlat},
+    {name:"ココナラ コンテンツ",form:"22%",take:price-cocoFee},
+    {name:"LINEスタンプ",form:"約35%が分配",take:lineTake},
+    {name:"itch.io（初期値10%）",form:"10%＋2.9%＋$0.30",take:itchTakeUsd*rate}
+  ];
+}
+function reverse(want,pay,rate){
+  // 二分探索で「手取り>=want」になる最小価格を探す
+  const names=["BOOTH（ダウンロード）","note（有料記事）","ココナラ コンテンツ","LINEスタンプ","itch.io（初期値10%）"];
+  return names.map((name,i)=>{
+    let lo=0,hi=10000000;
+    for(let k=0;k<40;k++){const mid=(lo+hi)/2; if(calc(mid,pay,rate)[i].take>=want) hi=mid; else lo=mid;}
+    return {name,price:Math.ceil(hi)};
+  });
+}
+function render(){
+  const price=+document.getElementById("price").value||0;
+  const qty=+document.getElementById("qty").value||0;
+  const target=+document.getElementById("target").value||0;
+  const pay=+document.getElementById("pay").value;
+  const rate=+document.getElementById("rate").value||150;
+  const want=+document.getElementById("want").value||0;
+  const rows=calc(price,pay,rate);
+  const max=Math.max(...rows.map(r=>r.take),1);
+  document.getElementById("rows").innerHTML=rows.map(r=>{
+    const need=r.take>0?Math.ceil(target/r.take):"―";
+    const cls=r.take===max?"best":"";
+    return `<tr><td>${r.name}</td><td>${r.form}</td><td class="${cls}">${yen(r.take)}</td><td><div class="bar"><i style="width:${Math.max(r.take/max*100,0)}%"></i></div></td><td>${yen(r.take*qty)}</td><td>${need}件</td></tr>`;
+  }).join("");
+  const best=rows.reduce((a,b)=>b.take>a.take?b:a);
+  const worst=rows.reduce((a,b)=>b.take<a.take?b:a);
+  document.getElementById("bestline").textContent=
+    `この価格では ${best.name} の手取りが一番多く（1件 ${yen(best.take)}）、${worst.name} との差は1件あたり ${yen(best.take-worst.take)} です。ただし手取りの多さと売れやすさは別です。買う人がいる棚かどうかも合わせて考えてください。`;
+  document.getElementById("rev").innerHTML=reverse(want,pay,rate).map(r=>
+    `<tr><td>${r.name}</td><td>${yen(r.price)}</td></tr>`).join("");
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",render));
+render();
+</script>
+</body>
+</html>
