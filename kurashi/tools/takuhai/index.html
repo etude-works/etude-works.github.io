@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宅配食 送料込み1食単価・月額計算ツール</title>
+<meta name="description" content="宅配食・冷凍弁当の商品代と送料、食数、配送回数から、送料込みの1食単価と月額を比べて計算できる無料ツールです。">
+<style>
+:root{--bg:#fff8f0;--card:#fff;--ink:#2b2118;--sub:#7a6a5c;--accent:#e86a2c;--line:#f0ddc8;--good:#1a7f4b}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:920px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;line-height:1.4;margin:8px 0} .lead{color:var(--sub);line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 2px 10px rgba(120,70,20,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+label{font-size:13px;color:var(--sub);display:block;margin-bottom:6px}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.plan h2{font-size:17px;margin:0 0 12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{background:#fff3e6;border-radius:12px;padding:12px;margin-top:14px;line-height:1.9}
+.big{font-size:24px;font-weight:700;color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.note{font-size:13px;color:var(--sub);line-height:1.8}.best{color:var(--good);font-weight:700}
+button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 22px;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>宅配食 送料込み1食単価・月額計算ツール</h1>
+<p class="lead">「1食○○円」の表示は、送料を含まないことがよくあります。商品代・送料・食数を入れると、実際に払う1食単価と、月に何回頼むかで変わる月額まで比べられます。入力はこのページの中だけで計算し、外部へ送信しません。</p>
+
+<div class="card">
+<div class="row">
+<div><label>月に食べたい食数（食）</label><input id="monthMeals" type="number" min="1" value="24"></div>
+<div><label>外食・コンビニ弁当1食の目安（円）</label><input id="eatOut" type="number" min="0" value="800"></div>
+</div>
+</div>
+
+<div class="grid" id="plans"></div>
+
+<div class="card">
+<h2 style="margin-top:0;font-size:18px">比べた結果</h2>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>プラン</th><th>表示単価</th><th>送料込み単価</th><th>1食の送料負担</th><th>月額目安</th><th>外食との差/月</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table></div>
+<p class="note" id="verdict"></p>
+<p class="note">月額目安は「月に食べたい食数 ÷ 1回の食数」を配送回数として切り上げ、（商品代＋送料）×配送回数で計算しています。実際に届く食数が月希望より多くなる場合、その分も含みます。料金・送料・条件は変わるため、申し込む前に公式サイトの注文画面で合計金額を確認してください。食事制限がある方は、内容が合うか主治医等にも確認してください。</p>
+<button id="copyBtn" type="button">結果をコピーする</button>
+<span class="note" id="copyMsg"></span>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0;font-size:18px">比べる材料を探す</h2>
+<p class="note">食材宅配・宅配食の紹介まとめ（PRを含みます）で、気になるサービスの商品代と送料を確認して、このツールに入れて比べてみてください。</p>
+<p><a href="../../" style="color:var(--accent);font-weight:700">暮らしの紹介まとめを見る</a></p>
+</div>
+</div>
+<script>
+const defaults=[
+ {name:"プランA（7食）",price:5529,ship:440,meals:7},
+ {name:"プランB（14食）",price:10778,ship:0,meals:14},
+ {name:"プランC（10食）",price:5100,ship:980,meals:10}
+];
+const plansEl=document.getElementById('plans');
+defaults.forEach((d,i)=>{
+ const div=document.createElement('div');div.className='card plan';
+ div.innerHTML=`<h2>${d.name}</h2>
+ <label>プラン名</label><input data-i="${i}" data-k="name" value="${d.name}">
+ <div class="row" style="margin-top:10px">
+ <div><label>商品代（円・税込）</label><input type="number" min="0" data-i="${i}" data-k="price" value="${d.price}"></div>
+ <div><label>送料（円/回）</label><input type="number" min="0" data-i="${i}" data-k="ship" value="${d.ship}"></div>
+ <div><label>1回の食数</label><input type="number" min="1" data-i="${i}" data-k="meals" value="${d.meals}"></div>
+ </div><div class="result" id="res${i}"></div>`;
+ plansEl.appendChild(div);
+});
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+function calc(){
+ const monthMeals=Math.max(1,+document.getElementById('monthMeals').value||1);
+ const eatOut=Math.max(0,+document.getElementById('eatOut').value||0);
+ const rows=defaults.map((_,i)=>{
+  const get=k=>document.querySelector(`input[data-i="${i}"][data-k="${k}"]`).value;
+  const name=get('name')||('プラン'+(i+1));
+  const price=Math.max(0,+get('price')||0),ship=Math.max(0,+get('ship')||0),meals=Math.max(1,+get('meals')||1);
+  const disp=price/meals,real=(price+ship)/meals,burden=ship/meals;
+  const deliveries=Math.ceil(monthMeals/meals),monthly=(price+ship)*deliveries;
+  const diff=eatOut*monthMeals-monthly;
+  document.getElementById('res'+i).innerHTML=
+   `送料込み <span class="big">${yen(real)}</span> /食<br>表示単価 ${yen(disp)}（送料負担 +${yen(burden)}/食）<br>月${deliveries}回配送で ${yen(monthly)}（${deliveries*meals}食分）`;
+  return{name,disp,real,burden,monthly,diff};
+ });
+ const best=Math.min(...rows.map(r=>r.real));
+ document.getElementById('tbody').innerHTML=rows.map(r=>
+  `<tr><td>${r.name}${r.real===best?' <span class="best">最安</span>':''}</td><td>${yen(r.disp)}</td><td><strong>${yen(r.real)}</strong></td><td>+${yen(r.burden)}</td><td>${yen(r.monthly)}</td><td>${r.diff>=0?'−'+yen(r.diff):'+'+yen(-r.diff)}</td></tr>`).join('');
+ const b=rows.find(r=>r.real===best);
+ document.getElementById('verdict').textContent=
+  `送料込みで一番安いのは「${b.name}」で1食${yen(b.real)}です。食数が多いプランは送料負担が下がりますが、冷凍庫に入るかも合わせて確認してください。`;
+ return rows;
+}
+document.addEventListener('input',calc);calc();
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+ const rows=calc();
+ const text='宅配食 送料込み単価の比較\n'+rows.map(r=>`${r.name}: 送料込み${yen(r.real)}/食、月額目安${yen(r.monthly)}`).join('\n');
+ try{await navigator.clipboard.writeText(text);document.getElementById('copyMsg').textContent='コピーしました';}
+ catch(e){document.getElementById('copyMsg').textContent='コピーできませんでした';}
+});
+</script>
+</body>
+</html>
