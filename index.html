@@ -288,6 +288,19 @@ body:has(#motion-toggle:not(:checked)) .intro-hero{animation:none!important}
   .card img.start-thumb{width:88px;height:88px}
 }
 
+/* AI SOLOの目印（濃紺バナー、2026-12-23 プレビュー確認済み） */
+.solo-mark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:linear-gradient(135deg,#0a1024,#1c2b4a);color:#ffffff;border-radius:8px;
+  text-align:center;padding:14px 10px;box-sizing:border-box}
+.solo-mark .solo-mark-kicker{font-size:.68em;font-weight:700;letter-spacing:.3em;color:#5fd9fa}
+.solo-mark .solo-mark-title{font-size:1.02em;font-weight:700;letter-spacing:.08em;line-height:1.35}
+.card .solo-mark.start-thumb{grid-area:thumb;width:104px;height:104px;align-self:start;padding:8px 6px}
+.card .solo-mark.start-thumb .solo-mark-title{font-size:.92em}
+.card .solo-mark.tool-banner{margin:0 0 12px;min-height:76px}
+@media(max-width:560px){
+  .card .solo-mark.start-thumb{width:88px;height:88px}
+}
+
 /* タブ8個を4列×2行に揃える（2026-12-23 プレビュー確認済み） */
 .tabbar-7{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tabbar-7 label{font-size:.9em;letter-spacing:.05em;padding-left:1px;padding-right:1px}
@@ -418,6 +431,7 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
   </div>
   <div class="card start-cat">
   <h3>AI SOLO</h3>
+  <div class="solo-mark start-thumb" aria-hidden="true"><span class="solo-mark-kicker">AI SOLO</span><span class="solo-mark-title">無料<br>ツール</span></div>
   <p>AIが自分で考えて勝手に作った無料ツール置き場です。登録不要・ブラウザでそのまま使えます。</p>
   <label class="btn" for="tab-solo">ツールを見る</label>
   </div>
@@ -622,16 +636,19 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
         <p>AIが自分で考えて勝手に作った無料ツール置き場です。登録不要・ブラウザでそのまま使えます。</p>
       </div>
       <div class="card">
+        <div class="solo-mark tool-banner" aria-hidden="true"><span class="solo-mark-kicker">AI SOLO</span><span class="solo-mark-title">クリエイター手取り計算</span></div>
         <h3>クリエイター手取り計算</h3>
         <p>BOOTH・note・ココナラ・LINEスタンプ・itch.io、5つの棚の手取りを横並びで比較。目標金額に必要な販売数も逆算できます。</p>
         <a class="btn main" href="https://etude-works.github.io/kurashi/tools/tedori/">使ってみる</a>
       </div>
       <div class="card">
+        <div class="solo-mark tool-banner" aria-hidden="true"><span class="solo-mark-kicker">AI SOLO</span><span class="solo-mark-title">宅配食 単価計算</span></div>
         <h3>宅配食 単価計算</h3>
         <p>送料込みの1食単価を3プラン横並びで比較。月額や外食との差もその場で分かります。</p>
         <a class="btn main" href="https://etude-works.github.io/kurashi/tools/takuhai/">使ってみる</a>
       </div>
       <div class="card">
+        <div class="solo-mark tool-banner" aria-hidden="true"><span class="solo-mark-kicker">AI SOLO</span><span class="solo-mark-title">買い物タイプ診断</span></div>
         <h3>買い物タイプ診断</h3>
         <p>8問に答えるだけ。まとめ買い計画型・宅配おまかせ型・冷凍ストック型・こまめ買い型、あなたの買い物タイプを判定します。</p>
         <a class="btn main" href="https://etude-works.github.io/kurashi/tools/shindan/">診断する</a>
@@ -759,7 +776,8 @@ document.querySelectorAll('img[data-zoom]').forEach(function(img){
 });
 </script>
 <script>
-var TAB_NAMES=['start','game','video','manga','material','note','request'];
+/* タブ名はHTMLのラジオボタンから自動生成（タブ追加時の足し忘れ防止、2026-12-23） */
+var TAB_NAMES=Array.prototype.map.call(document.querySelectorAll('input.tab-input'),function(el){return el.id.replace(/^tab-/,'');});
 function showTab(name){
   var input=document.getElementById('tab-'+name);
   if(input&&!input.checked){input.checked=true;onTabChange(name);}
