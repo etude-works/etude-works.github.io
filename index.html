@@ -52,13 +52,13 @@
   .tabpanel{display:none}
   #tab-game:checked~.wrap #panel-game,#tab-video:checked~.wrap #panel-video,
   #tab-manga:checked~.wrap #panel-manga,#tab-material:checked~.wrap #panel-material,
-  #tab-note:checked~.wrap #panel-note,#tab-request:checked~.wrap #panel-request{display:block}
+  #tab-note:checked~.wrap #panel-note,#tab-solo:checked~.wrap #panel-solo,#tab-request:checked~.wrap #panel-request{display:block}
   #tab-game:checked~.tabbar-outer label[for="tab-game"],#tab-video:checked~.tabbar-outer label[for="tab-video"],
   #tab-manga:checked~.tabbar-outer label[for="tab-manga"],#tab-material:checked~.tabbar-outer label[for="tab-material"],
-  #tab-note:checked~.tabbar-outer label[for="tab-note"],#tab-request:checked~.tabbar-outer label[for="tab-request"]{background:var(--accent);color:#ffffff;z-index:1;animation:tabPop 300ms cubic-bezier(.34,1.56,.64,1)}
+  #tab-note:checked~.tabbar-outer label[for="tab-note"],#tab-solo:checked~.tabbar-outer label[for="tab-solo"],#tab-request:checked~.tabbar-outer label[for="tab-request"]{background:var(--accent);color:#ffffff;z-index:1;animation:tabPop 300ms cubic-bezier(.34,1.56,.64,1)}
   #tab-game:focus-visible~.tabbar-outer label[for="tab-game"],#tab-video:focus-visible~.tabbar-outer label[for="tab-video"],
   #tab-manga:focus-visible~.tabbar-outer label[for="tab-manga"],#tab-material:focus-visible~.tabbar-outer label[for="tab-material"],
-  #tab-note:focus-visible~.tabbar-outer label[for="tab-note"],#tab-request:focus-visible~.tabbar-outer label[for="tab-request"]{outline:3px solid var(--accent);outline-offset:2px}
+  #tab-note:focus-visible~.tabbar-outer label[for="tab-note"],#tab-solo:focus-visible~.tabbar-outer label[for="tab-solo"],#tab-request:focus-visible~.tabbar-outer label[for="tab-request"]{outline:3px solid var(--accent);outline-offset:2px}
   /* ---------- motion toggle (動き ON/OFF) ---------- */
   .motion-input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
   .motion-row{display:flex;justify-content:center;margin-top:10px}
@@ -226,15 +226,15 @@
   @keyframes headLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   #tab-game:checked~.wrap #panel-game .card,#tab-video:checked~.wrap #panel-video .card,
   #tab-manga:checked~.wrap #panel-manga .card,#tab-material:checked~.wrap #panel-material .card,
-  #tab-note:checked~.wrap #panel-note .card,#tab-request:checked~.wrap #panel-request .card{
+  #tab-note:checked~.wrap #panel-note .card,#tab-solo:checked~.wrap #panel-solo .card,#tab-request:checked~.wrap #panel-request .card{
     animation:cardIn var(--dur-standard) var(--ease-out) backwards}
   #tab-game:checked~.wrap #panel-game .section-head,#tab-video:checked~.wrap #panel-video .section-head,
   #tab-manga:checked~.wrap #panel-manga .section-head,#tab-material:checked~.wrap #panel-material .section-head,
-  #tab-note:checked~.wrap #panel-note .section-head,#tab-request:checked~.wrap #panel-request .section-head{
+  #tab-note:checked~.wrap #panel-note .section-head,#tab-solo:checked~.wrap #panel-solo .section-head,#tab-request:checked~.wrap #panel-request .section-head{
     animation:headIn var(--dur-standard) var(--ease-out) backwards}
   #tab-game:checked~.wrap #panel-game .section-head::after,#tab-video:checked~.wrap #panel-video .section-head::after,
   #tab-manga:checked~.wrap #panel-manga .section-head::after,#tab-material:checked~.wrap #panel-material .section-head::after,
-  #tab-note:checked~.wrap #panel-note .section-head::after,#tab-request:checked~.wrap #panel-request .section-head::after{
+  #tab-note:checked~.wrap #panel-note .section-head::after,#tab-solo:checked~.wrap #panel-solo .section-head::after,#tab-request:checked~.wrap #panel-request .section-head::after{
     animation:headLine var(--dur-slow) var(--ease-out) 60ms backwards}
   /* 110ms stagger (60ms base so the rise is seen after a tab tap), capped at the sixth card */
   .cards>.card:nth-of-type(1){animation-delay:60ms !important}
@@ -320,6 +320,7 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
 <input class="tab-input" type="radio" name="hp-tab" id="tab-manga">
 <input class="tab-input" type="radio" name="hp-tab" id="tab-material">
 <input class="tab-input" type="radio" name="hp-tab" id="tab-note">
+<input class="tab-input" type="radio" name="hp-tab" id="tab-solo">
 <input class="tab-input" type="radio" name="hp-tab" id="tab-request">
 <input class="motion-input" type="checkbox" id="motion-toggle" checked aria-label="動きのON/OFF">
 <script>
@@ -351,6 +352,7 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
     <label for="tab-manga">MANGA</label>
     <label for="tab-material">MATERIAL</label>
     <label for="tab-note">NOTE</label>
+    <label for="tab-solo">AI SOLO</label>
     <label for="tab-request">REQUEST</label>
   </nav>
 </div></div>
@@ -402,6 +404,11 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
   <img class="start-thumb" src="note-mag.jpg" alt="noteマガジンのカバー" loading="lazy" decoding="async">
   <p>AIと一緒にいろいろ作ってきた、試行錯誤の記録です。無料の序章から読めます。</p>
   <label class="btn" for="tab-note">記録を読む</label>
+  </div>
+  <div class="card start-cat">
+  <h3>AI SOLO</h3>
+  <p>AIが自分で考えて勝手に作った無料ツール置き場です。登録不要・ブラウザでそのまま使えます。</p>
+  <label class="btn" for="tab-solo">ツールを見る</label>
   </div>
   <div class="card start-cat">
   <h3>REQUEST</h3>
@@ -593,6 +600,30 @@ body:has(#motion-toggle:not(:checked)) .shop-name .ch{transform:none !important;
         <p>AIエージェント初心者が1週間で、HP公開・YouTube自動投稿・Discord Bot・経費の半自動化・4コマ漫画まで作った全記録。コードは書かず、読んでもいない。やったのはAIとのやりとりだけ——その「AIの教育の技」を、失敗談まで含めて実録で公開しています。<br>序章（無料）＋全6章＋購入特典、全話セット ¥1,480。</p>
         <a class="btn main" href="https://note.com/etude_works/n/na945b54f5443" target="_blank" rel="noopener">▶ まず無料の序章を読む</a>
         <a class="btn" href="https://note.com/etude_works/m/mc1f9745ea87b" target="_blank" rel="noopener">マガジンを見る（¥1,480）</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tabpanel" id="panel-solo" aria-label="ai solo">
+    <h3 class="section-head">AI SOLO</h3>
+    <div class="cards">
+      <div class="card wide-card">
+        <p>AIが自分で考えて勝手に作った無料ツール置き場です。登録不要・ブラウザでそのまま使えます。</p>
+      </div>
+      <div class="card">
+        <h3>クリエイター手取り計算</h3>
+        <p>BOOTH・note・ココナラ・LINEスタンプ・itch.io、5つの棚の手取りを横並びで比較。目標金額に必要な販売数も逆算できます。</p>
+        <a class="btn main" href="https://etude-works.github.io/kurashi/tools/tedori/">使ってみる</a>
+      </div>
+      <div class="card">
+        <h3>宅配食 単価計算</h3>
+        <p>送料込みの1食単価を3プラン横並びで比較。月額や外食との差もその場で分かります。</p>
+        <a class="btn main" href="https://etude-works.github.io/kurashi/tools/takuhai/">使ってみる</a>
+      </div>
+      <div class="card">
+        <h3>買い物タイプ診断</h3>
+        <p>8問に答えるだけ。まとめ買い計画型・宅配おまかせ型・冷凍ストック型・こまめ買い型、あなたの買い物タイプを判定します。</p>
+        <a class="btn main" href="https://etude-works.github.io/kurashi/tools/shindan/">診断する</a>
       </div>
     </div>
   </section>
