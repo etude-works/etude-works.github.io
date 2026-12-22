@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>買い物タイプ診断｜あなたに合う食材の買い方は？</title>
+<meta name="description" content="8つの質問で、まとめ買い・宅配・冷凍ストック・こまめ買いの4タイプから、あなたに合う食材の買い方を診断します。登録不要・無料。">
+<style>
+:root{--bg:#fff8f0;--card:#fff;--ink:#33302b;--accent:#e8734a;--accent2:#3a9b7a;--line:#f0e2d4}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:#7a7264;font-size:14px;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 10px rgba(180,130,80,.08)}
+.q{font-weight:700;margin:0 0 12px}.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+button.choice{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:15px;cursor:pointer}
+button.choice:hover{border-color:var(--accent);background:#fff3ea}
+.type{font-size:24px;font-weight:800;color:var(--accent);margin:4px 0}
+.badge{display:inline-block;background:var(--accent2);color:#fff;border-radius:99px;padding:2px 12px;font-size:12px;font-weight:700}
+.bar{margin:6px 0;font-size:13px}.bar .track{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent2)}
+a.btn,button.btn{display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;margin:6px 6px 6px 0}
+button.btn.sub2{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.note{font-size:12px;color:#7a7264}.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>買い物タイプ診断</h1>
+<p class="sub">8つの質問で、あなたに合う食材の買い方がわかります。登録不要・約1分。</p>
+
+<section id="quiz" class="card">
+<div class="prog"><i id="prog" style="width:0%"></i></div>
+<p class="q" id="qtext"></p>
+<div id="choices"></div>
+</section>
+
+<section id="result" class="card hidden">
+<span class="badge">診断結果</span>
+<p class="type" id="rtype"></p>
+<p id="rdesc"></p>
+<p><strong>向いている買い方：</strong><span id="rfit"></span></p>
+<p><strong>気をつけたい点：</strong><span id="rcare"></span></p>
+<div id="bars"></div>
+<p>
+<a class="btn" href="/kurashi/">紹介商品まとめを見る</a>
+<a class="btn" href="../takuhai/">宅配食の単価を計算する</a>
+</p>
+<p>
+<button class="btn sub2" id="dl">結果カードを画像で保存</button>
+<button class="btn sub2" id="again">もう一度診断する</button>
+</p>
+<p class="note">PR｜このページには広告リンク先への案内が含まれます。診断結果は目安であり、買い方の向き不向きを断定するものではありません。入力内容は外部に送信されません。</p>
+</section>
+</main>
+<script>
+const TYPES={
+ plan:{name:"まとめ買い計画型",desc:"献立を先に決めて、週1回で一気にそろえるのが得意なタイプ。買い物の回数を減らすほど、時間もお金も安定します。",fit:"週1回のまとめ買い＋食材宅配の定期便。注文前に献立を決めると無駄が減ります。",care:"まとめ買いした食材を使い切る順番（傷みやすいものから）を決めておくこと。"},
+ delivery:{name:"宅配おまかせ型",desc:"買い物そのものに時間を使いたくないタイプ。重いもの・かさばるものは届けてもらう方が、暮らし全体が楽になります。",fit:"食材宅配・宅配食の定期利用。玄関先で受け取れる形が向いています。",care:"配達曜日と不在時の受け取り方、送料込みの総額を先に確認すること。"},
+ frozen:{name:"冷凍ストック型",desc:"冷凍庫に頼れる在庫があると安心するタイプ。忙しい日ほど、温めるだけで済む備えが効きます。",fit:"冷凍弁当・冷凍食材のストック。送料込み1食単価で比べると選びやすくなります。",care:"冷凍庫の容量と、送料無料になる注文量のバランス。"},
+ daily:{name:"こまめ買い型",desc:"その日に食べたいものを、その日に買うのが合うタイプ。鮮度と気分を優先する買い方が、結果的に無駄を減らします。",fit:"少量をこまめに買う形。重い日用品だけ宅配に任せる併用も合います。",care:"ついで買いの回数が増えると支出が膨らみやすい点。"}
+};
+const QS=[
+ {q:"平日の夕食、どう決めることが多い？",c:[["週の献立をだいたい決めている","plan"],["届いたもの・あるもので決める","delivery"],["冷凍庫のストックから選ぶ","frozen"],["その日の気分で買いに行く","daily"]]},
+ {q:"買い物で一番しんどいのは？",c:[["献立を考えること","delivery"],["重い荷物を持ち帰ること","delivery"],["忙しくて買いに行けないこと","frozen"],["買い忘れ・買いすぎ","plan"]]},
+ {q:"冷蔵庫の中身は？",c:[["週の前半は満杯、後半は空っぽ","plan"],["宅配が届く日に一気に増える","delivery"],["冷凍庫が主役","frozen"],["いつも少なめで新鮮","daily"]]},
+ {q:"特売チラシを見たら？",c:[["献立に入れて計画的に買う","plan"],["あまり見ない","delivery"],["冷凍できるものなら買う","frozen"],["今日食べる分だけ買う","daily"]]},
+ {q:"忙しくて帰りが遅くなった日は？",c:[["作り置き・下ごしらえで乗り切る","plan"],["宅配食・ミールキットに頼る","delivery"],["冷凍弁当を温める","frozen"],["近くの店で買って帰る","daily"]]},
+ {q:"お米や飲料など重いものは？",c:[["車でまとめ買い","plan"],["宅配で届けてもらう","delivery"],["ネットで定期的に届く","frozen"],["少量ずつ買う","daily"]]},
+ {q:"食品を捨ててしまう原因は？",c:[["計画と実際の食欲がずれた","daily"],["届いた量が多かった","plan"],["冷凍庫の奥で忘れた","frozen"],["ほとんど捨てない","daily"]]},
+ {q:"理想の買い物頻度は？",c:[["週1回で済ませたい","plan"],["できるだけ行きたくない","delivery"],["月数回の補充で回したい","frozen"],["ほぼ毎日でも平気","daily"]]}
+];
+let idx=0;const score={plan:0,delivery:0,frozen:0,daily:0};
+const $=id=>document.getElementById(id);
+function render(){
+ if(idx>=QS.length)return show();
+ $("prog").style.width=(idx/QS.length*100)+"%";
+ $("qtext").textContent="Q"+(idx+1)+". "+QS[idx].q;
+ $("choices").innerHTML="";
+ QS[idx].c.forEach(([label,key])=>{
+  const b=document.createElement("button");b.className="choice";b.textContent=label;
+  b.onclick=()=>{score[key]++;idx++;render();};
+  $("choices").appendChild(b);
+ });
+}
+function show(){
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ const sorted=Object.entries(score).sort((a,b)=>b[1]-a[1]);
+ const t=TYPES[sorted[0][0]];
+ $("rtype").textContent=t.name;$("rdesc").textContent=t.desc;
+ $("rfit").textContent=t.fit;$("rcare").textContent=t.care;
+ $("bars").innerHTML=sorted.map(([k,v])=>
+  `<div class="bar">${TYPES[k].name} ${v}/8<div class="track"><div class="fill" style="width:${v/QS.length*100}%"></div></div></div>`).join("");
+ window._result=t;
+}
+$("again").onclick=()=>{idx=0;Object.keys(score).forEach(k=>score[k]=0);
+ $("result").classList.add("hidden");$("quiz").classList.remove("hidden");render();};
+$("dl").onclick=()=>{
+ const t=window._result;if(!t)return;
+ const c=document.createElement("canvas");c.width=1080;c.height=1080;
+ const x=c.getContext("2d");
+ x.fillStyle="#fff8f0";x.fillRect(0,0,1080,1080);
+ x.fillStyle="#e8734a";x.font="bold 44px sans-serif";x.fillText("買い物タイプ診断",80,140);
+ x.fillStyle="#33302b";x.font="bold 84px sans-serif";x.fillText(t.name,80,280);
+ x.font="36px sans-serif";
+ const words=t.desc.split("");let line="",y=400;
+ for(const ch of words){if(x.measureText(line+ch).width>920){x.fillText(line,80,y);y+=56;line=ch;}else line+=ch;}
+ if(line)x.fillText(line,80,y);
+ x.fillStyle="#7a7264";x.font="30px sans-serif";
+ x.fillText("あなたに合う食材の買い方は？",80,980);
+ const a=document.createElement("a");a.download="買い物タイプ診断.png";a.href=c.toDataURL("image/png");a.click();
+};
+render();
+</script>
+</body>
+</html>
